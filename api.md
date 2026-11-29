@@ -1223,7 +1223,7 @@ The first entry is the default view. Its `id` must be `public`. The record's own
 | `case-study` | Engineering case study | `digup-parse-experiment-case-study` |
 | `technical` | Technical report | `digup-parse-experiment-technical` |
 
-The record: slug `digup-parse-experiment`, kind `Research note`, status `Published`, date `2026-11-25`, title "Did a small local OCR model help my file search?". Its `plain` sentence has 25 words or fewer and states the result. The static route `body` field uses the public view's file.
+The record: slug `digup-parse-experiment`, kind `Research note`, status `Published`, date `2026-11-25`, title "Testing local OCR as an upgrade to DigUp search". Its `plain` sentence has 25 words or fewer and states the result. The static route `body` field uses the public view's file.
 
 ### Hash contract
 
@@ -1237,7 +1237,8 @@ The record: slug `digup-parse-experiment`, kind `Research note`, status `Publish
 2. No file in `src/content/digup-parse-experiment*.md` contains a forbidden string: local path prefixes such as `/Users/`, the names of the private projects and files used as test artifacts, and any email address. The exact list lives in the test. The test also scans the built `dist` folder after `npm run build`.
 3. Every number in the three files matches the ledger of the experiment. The test pins: 9 of 10 questions ranked in the top three in the baseline, that only rank was scored, that no person checked any page, one failing question, the two engines' parse times of 4.1 s and 6.3 s, and the vendor numbers marked as not re-run.
 4. Each file states the limits: one failing document, synthetic scans, and that an AI assistant did the work and the only review.
-5. No file links to the local evidence repository.
+5. Each file links the public copy, `github.com/Sakethv7/DigUP-OCRn-io`, and says that four private test files are left out (changed 2026-11-27). No file links or names a path in the local evidence repository.
+6. (Added 2026-11-29) Each file ends with the code search test and its limits: the minimum winning margin, no human check of answers, and no claim about VS Code. Its numbers come from that test's own result rows. Each file says the public copy does not include it. No file says the missed v1 page was ranked below the tenth result.
 
 ### Unchanged
 

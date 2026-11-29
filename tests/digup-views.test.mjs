@@ -27,9 +27,10 @@ test('the record lists three views and the first is public', async () => {
 test('all three files exist and carry the result and the limits', async () => {
   const text = {};
   for (const [id, path] of Object.entries(files)) text[id] = await read(path);
-  assert.match(text.public, /top three for 9 of my 10 questions/);
-  assert.match(text.public, /I scored rank only/);
-  assert.match(text.public, /one failing document/i);
+  assert.match(text.public, /For nine, the right page or file was in its top three/);
+  assert.match(text.public, /Nobody checked that/);
+  assert.match(text.public, /Only one file failed/);
+  assert.match(text.public, /No person has checked any of the readers' pages/);
   assert.match(text['case-study'], /top three for 9 of 10 frozen questions/);
   assert.match(text['case-study'], /scored rank only/);
   assert.match(text['case-study'], /One failing document gives no statistical claim/);
@@ -42,10 +43,25 @@ test('all three files exist and carry the result and the limits', async () => {
   for (const body of Object.values(text)) {
     assert.match(body, /synthetic/i);
     assert.match(body, /assistant/i);
+    assert.match(body, /https:\/\/github\.com\/Sakethv7\/DigUP-OCRn-io\)/);
+    assert.match(body, /Four private test files/);
     assert.doesNotMatch(body, /every number is right|all numbers present|I compared|I checked each/i);
   }
   assert.match(text['case-study'], /license/i);
   assert.match(text.technical, /license/i);
+});
+
+test('each view states the code search result with its limits', async () => {
+  for (const path of Object.values(files)) {
+    const body = await read(path);
+    const section = body.slice(body.search(/## (A second|Second) test/));
+    assert.match(section, /minimum|smallest gap/i);
+    assert.match(section, /3 of (the )?9|\| 3 \| 0 \||3\/9/);
+    assert.match(section, /No person checked|no person checked/i);
+    assert.match(section, /VS Code/);
+    assert.doesNotMatch(body, /(not in|put page 6 in) the top ten/);
+    assert.match(body, /does not include the later code search test/);
+  }
 });
 
 test('no note file holds a private path, project or file name', async () => {
@@ -59,7 +75,7 @@ test('the built output for the note holds no private string', async (t) => {
   const assets = new URL('dist/assets/', root);
   try { await access(assets); } catch { return t.skip('run `npm run build` first'); }
   // Only the chunks that hold a note body: each has one of these headings. The main bundle holds other projects' names on purpose.
-  const markers = ['What this shows, and what it does not', 'Review of a02, page 6'];
+  const markers = ['What the readers did to the table', 'Where the process fell short', 'Review of a02, page 6'];
   const scanned = [];
   for (const name of await readdir(assets)) {
     if (!name.endsWith('.js')) continue;

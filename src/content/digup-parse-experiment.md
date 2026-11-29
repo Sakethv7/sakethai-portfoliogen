@@ -1,53 +1,51 @@
-# Did a small local OCR model help my file search?
+# Testing local OCR as an upgrade to DigUp search
 
 *Research note · Search evaluation · DigUp, LiteParse, OCRia-nano*
 
-## The result
+Code, results and corrections are in a trimmed public copy: [github.com/Sakethv7/DigUP-OCRn-io](https://github.com/Sakethv7/DigUP-OCRn-io). Four private test files and the raw search results are left out, so it cannot re-run the whole test. It does not include the later code search test described at the end.
 
-DigUp is a Mac app that finds my own files by meaning, not by file name. It can miss a page when the text is hard to read, such as a scanned page or a dense table. I tested whether a small text-reading model, running on my own Mac, would fix that. In this test it did not.
+## DigUp did well. I tried to close one gap.
 
-DigUp alone ranked the right page or file in its top three for 9 of my 10 questions, including both scanned files. I scored rank only. I did not check that each result also showed the expected answer. The one miss was a results table in a public paper. Two text readers parsed that paper. An AI assistant checked the two table rows my question needed, on that one page. The values were there, but both readers scrambled the table, so the column labels no longer lined up with their rows. Neither reader made DigUp find the table.
+DigUp is a Mac app that finds files by meaning instead of by file name. This test asked it ten questions about ten files: papers, scans, diagrams and notes. For nine, the right page or file was in its top three results. That included both test scans, with no extra tool.
 
-This is one failing document. It is a case study, not a benchmark.
+One question missed. It asked about a results table in a research paper, and the right page was not among DigUp's results. DigUp returns ten at most and can leave results out. The upgrade to try was to turn that paper into clean text and give DigUp the text as well. Two text readers were tried, Tesseract and OCRia-nano. Neither one changed the result.
 
 ## What the tools are
 
-- **OCR** is optical character recognition. It is software that reads text from a picture of a page.
+- **OCR** (optical character recognition) is software that reads text from a picture of a page.
 - **Tesseract** is a long-standing open-source OCR program.
-- **LiteParse** is an open-source tool from LlamaIndex, a company that makes document-processing software for AI. It reads a PDF on my Mac and writes the text as Markdown, a plain-text format, with the page number kept.
-- **OCRia-nano** is a small model from LlamaIndex that runs inside LiteParse. It reads text and tables. It runs on an ordinary processor and needs one download of about 75 MB. LlamaIndex also offers a larger cloud model, OCRia-1.5, which I did not test.
+- **LiteParse** is an open-source tool from LlamaIndex, a company that makes document software for AI. It turns a PDF into plain text and keeps page numbers.
+- **OCRia-nano** is a small LlamaIndex model that runs inside LiteParse, on my own Mac.
 
-I picked this test because LlamaIndex reports that OCRia-nano beats Tesseract on its own benchmarks. Those benchmarks use other documents and not my search tool. I wanted to see the effect on my own files.
+## What the readers did to the table
 
-## How I tested it
+The question needed two rows of one table. In both readers' text, I found those rows' values, but the table's shape was damaged. One reader ran parts of the two rows together and moved other numbers away from their column labels. The other left one row without its name and printed two numbers of the other row in swapped order.
 
-1. I picked ten files. They were public papers and a public standard, two scanned papers, two diagrams, and two notes from my own projects.
-2. Ten questions, each with the evidence an answer needs, were saved in version control before any text reader ran on these files. An AI coding assistant (Claude) wrote them, ran the test and did the review. I approved that saved set before the runs.
-3. DigUp ran alone first. Only a file that DigUp missed would go on to a text reader.
-4. For the missed file, each text reader's output was added next to the original, and all ten questions ran again. My rules asked a person to check each output page against the page image. That did not happen. The assistant checked one page, after the pages were already in the search index.
+So even a better search rank would not have made this text safe to quote.
 
-Everything ran with the network switched off for the tools, so no document left my Mac.
+## How much to trust this
 
-## What happened
+I ran the test with Claude, an AI coding assistant. Claude wrote the questions and scripts, ran the test and checked that one page. I approved the question set before the runs.
 
-| Question, in short | File | DigUp rank |
-| --- | --- | --- |
-| Default TCP segment size when none is announced | RFC 9293, the TCP standard | 1 |
-| Trainable parameters for one LoRA setup | LoRA paper | missed |
-| Recommended Adam step size and decay rates | Adam paper, scanned copy | 1 |
-| Size of the autoencoder in the bias test | Adam paper, scanned copy | 2 |
-| Best translation score in one comparison | Transformer paper | 1 |
-| Average language-understanding score of two models | BERT paper | 1 |
-| Four questions on my own diagrams and notes | Two diagrams, two notes | 1, 1, 1 and 3 |
+- Only one file failed, so this is one example. It is not a general verdict on either reader.
+- A pass was counted when the right page ranked in the top three. My rules also asked for the answer to show in the result. Nobody checked that.
+- No person has checked any of the readers' pages.
+- My two scanned files were synthetic: pages of a public paper that I deliberately made look scanned. DigUp ranked both in its top three without help, so the test says nothing about hard real scans.
 
-Rank is the position of the right page or file in DigUp's result list. A top-three rank is what I scored. My saved rules also asked for the expected answer to show in the result, and that part was not checked.
+## What I decided
 
-A later search of the LoRA paper used different words, and DigUp ranked the original page first. So the page was findable. The question was worded in a way that did not match the table. That second search was written after the results were known, so I treat it as a clue and not as evidence.
+I keep DigUp as it is. For PDFs that already contain their text, with dense tables, I will not add this step. I would test again if I find a real scan that DigUp misses.
 
-## What this shows, and what it does not
+## A second test: finding things in code
 
-In this test, for one dense-table question on a PDF that already had a text layer, neither reader improved the search rank. One unchecked assistant review found that both readers damaged the table. For that kind of file I would not add this step.
+*Added 2026-11-29. This is a separate test. It does not use either text reader.*
 
-It does not show anything about poor-quality scans. DigUp ranked my two scans in its top three without help, and my scans were synthetic: pages of one public paper, rotated and blurred on purpose. It also does not say which reader is better in general.
+DigUp can also search code. Claude tested it on [geo-agent-bench](https://github.com/Sakethv7/geo-agent-bench), one of my public code projects. The test set it against a simple keyword search, which looks for the words in the question. A script ran both on the same pieces of the files.
 
-I would test one more question later: does OCRia-nano help on low-quality scanned tables that DigUp misses? I would run it only after finding a real scan that DigUp fails on, with new questions saved first.
+The main count used nine questions about what the code does, such as where it checks a signature. A search scored when the expected code appeared in its top three results, with at least one matching line.
+
+- DigUp scored on 3 of the 9 questions. The keyword search scored on none.
+- Neither one put the right code first on any of the nine.
+- Under the rule fixed before the run, which I approved, this counts as DigUp helping. It is the smallest gap that counts: one fewer hit would have meant no clear difference.
+
+Claude wrote the questions, the expected answers, the keyword search and the scoring code. No person checked the answers. For both searches, written documents filled most of the top three places, and only code counted as correct. The keyword search could not be limited to code files, which a person using a code editor can do. So this test does not show that DigUp beats the search in VS Code, a common code editor, or that it helps my daily work.

@@ -2299,7 +2299,7 @@ Caption: Grey exists today: the finished experiment and the deploy step. Blue is
 ### Open questions (ADR-066)
 
 1. **Names.** The note does not say where the four private test files came from. Should the technical view name their sources? I left them out on purpose.
-2. **Repo link.** The DigUp experiment repo is local only and holds private excerpts. The note links nothing. Do you plan to publish a clean copy, with the evidence for the public files only?
+2. **Repo link. Resolved 2026-11-27.** A trimmed public copy exists at github.com/Sakethv7/DigUP-OCRn-io. Each view links it and says what it leaves out. The local repo stays private.
 3. **Where it lists.** The note lists in Writing as a Research note. Should it also appear on the home page, as ADR-063 chose not to for the goal-contract note?
 4. **Drafts.** Approved 2026-11-25 and moved to `src/content/`. The public file takes the note's slug as its name.
 5. **Code against docs.** None found. ADR-043 keeps `?section=` for headings, and this ADR does not change it.
