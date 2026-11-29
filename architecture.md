@@ -1196,7 +1196,7 @@ A single file with three sections hidden by CSS would ship all three in the page
 ### Boundaries
 
 - Every file is written for the public site. The technical view uses artifact ids, not the names of private files, and it holds no local paths.
-- The DigUp evidence repo is local and holds excerpts of private files. The note must not link it.
+- The DigUp evidence repo is local and holds excerpts of private files. The note must not link it. It links the trimmed public copy instead (changed 2026-11-27).
 - The note is a Research note, dated 2026-11-25. It lists once in Writing, with the public view's plain sentence.
 - The static route file for the page uses the public view for its title and description. Search engines see one URL, so they see the public view only.
 

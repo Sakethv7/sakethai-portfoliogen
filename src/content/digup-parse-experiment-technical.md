@@ -1,52 +1,40 @@
-# Did a small local OCR model help my file search?
+# Testing local OCR as an upgrade to DigUp search
 
 *Technical report · Search evaluation · DigUp 0.6.1, LiteParse 2.21.2, OCRia-nano 1.0.0*
 
-## Decision
+Code, results and corrections are in a trimmed public copy: [github.com/Sakethv7/DigUP-OCRn-io](https://github.com/Sakethv7/DigUP-OCRn-io). Four private test files and the raw search results are left out, so it cannot re-run the whole test. It does not include the later code search test described at the end.
 
-Reject local OCR preprocessing for PDFs with a text layer and dense tables. The evidence is one failing document (n=1). Benefit on scanned documents is untested, because the DigUp baseline passed both scanned files.
+## Question and answer
 
-## Setup
+**Question:** for files that DigUp (a Mac app that searches files by meaning) misses, does adding LiteParse text change the rank of the expected page? LiteParse is an open-source parser from LlamaIndex. It was run with Tesseract (open-source OCR, text from images) and with OCRia-nano (a small LlamaIndex model).
 
-- **Machine:** Apple M4, macOS 27.2.1.
-- **Versions:** DigUp 0.6.1 (command-line helper inside the app), LiteParse 2.21.2, OCRia-nano 1.0.0, ONNX Runtime 1.31.1.
-- **Isolation:** every parse, index and search call ran under `sandbox-exec` with `(deny network*)`. The script first checks that a network call fails inside the sandbox. Each stage used its own `--index` folder and never touched the DigUp app's own index.
-- **Freeze:** manifest, questions and protocol committed before any parser ran. Each ledger row stores the commit hash. The script exits with code 2 if a frozen file differs from the commit.
-- **Engine selection:** every `lit parse` call passes `--ocr-backend` and `--dpi 250`. The script checks that the log contains `table model` lines if and only if the engine is `ocria-nano`.
-- **Output:** one Markdown file and one JSON file per page, with source path, source hash, page, engine, engine version, run id and frozen commit in the front matter.
+**Answer:** no, for the one miss (n=1). Decision: do not add this step for text-based PDFs with dense tables. Scans are untested as a failure case.
 
-## Protocol
+**Roles:** Claude, an AI coding assistant, wrote the questions and scripts, ran the stages and did the only page review. I approved the frozen set.
 
-1. Baseline: `digup search --json -n 10` on the originals for each of ten questions.
-2. Pass rule as frozen: the expected page is in the top three and the evidence is present. As run: only rank was scored, and evidence was not checked for any question. For Markdown and images DigUp reports no page, so the whole file counts.
-3. Only files with a baseline miss are parsed, once per engine. The frozen limits were 600 s per file per engine and 100 MB of derived output per engine. The code applied 600 s per parser call and did not enforce the storage bound. Parsing took under 10 s and output was about 1.1 MB per engine.
-4. All ten questions run again with originals and derived pages in one index.
-5. Frozen rule: a person compares each parsed page with its image, and a failing page is kept out of the index. As run: no person checked any page. An AI assistant reviewed one page of 26 per engine, after all pages were indexed.
-6. Adoption threshold: better on at least 3 questions and worse on none.
+## Method
 
-## Files
+| Item | Value |
+| --- | --- |
+| Machine | Apple M4, macOS 27.2.1 |
+| Also used | ONNX Runtime 1.31.1 |
+| Files | 10: two text PDFs, two synthetic scans, two table PDFs, two diagrams, two Markdown notes |
+| Questions | 10, with expected file, page and evidence, committed before any parser ran on them |
+| Search | `digup search <question> --json -n 10`, one `--index` folder per stage |
+| Parsing | `--ocr-backend` set on each call, `--dpi 250`, one text and one JSON file per page |
+| Isolation | Each parse, index and search call under `sandbox-exec` with `(deny network*)`, after a probe showed the sandbox blocks the network |
+| Engine check | `table model` in the log if and only if the engine is `ocria-nano` |
 
-| Id | Class | Public source |
-| --- | --- | --- |
-| a01 | PDF with text layer | RFC 9293 |
-| a02 | PDF with text layer | LoRA paper (arXiv 2106.09685) |
-| a03 | Scanned PDF, synthetic | Pages 2 to 3 of the Adam paper (arXiv 1412.6980) |
-| a04 | Scanned PDF, synthetic | Pages 7 to 8 of the Adam paper |
-| a05 | PDF with tables | Transformer paper (arXiv 1706.03762) |
-| a06 | PDF with tables | BERT paper (arXiv 1810.04805) |
-| a07 | Diagram | From my own projects |
-| a08 | Diagram | From my own projects |
-| a09 | Markdown | From my own projects |
-| a10 | Markdown | From my own projects |
+Stages: DigUp alone, then each engine on the missed file. Engine stages index the originals and the derived pages together and ask all ten questions again.
 
-The scans are synthetic: pages rendered at 150 dpi, rotated by up to 0.7 degrees, blurred and noised, then saved as image-only PDFs.
+Public sources: RFC 9293 (a01), arXiv 2106.09685, the LoRA paper (a02), 1706.03762 (a05) and 1810.04805 (a06). The scans (a03, a04) are pages 2 to 3 and 7 to 8 of arXiv 1412.6980, rendered at 150 dpi, rotated up to 0.7 degrees, blurred, noised and saved as images. Files a07 to a10 come from my own projects.
 
-## Results
+## Findings
 
-| Q | Artifact | Expected | Baseline | Tesseract | OCRia-nano |
+| Question | File | Expected | Baseline | Tesseract | OCRia-nano |
 | --- | --- | --- | --- | --- | --- |
 | q01 | a01 | p33 | 1 | 1 | 1 |
-| q02 | a02 | p6 | null | null | null |
+| q02 | a02 | p6 | none | none | none |
 | q03 | a03 | p1 | 1 | 1 | 1 |
 | q04 | a04 | p2 | 2 | 2 | 2 |
 | q05 | a05 | p8 | 1 | 1 | 1 |
@@ -56,40 +44,47 @@ The scans are synthetic: pages rendered at 150 dpi, rotated by up to 0.7 degrees
 | q09 | a09 | file | 1 | 1 | 1 |
 | q10 | a10 | file | 1 | 1 | 1 |
 
-Rank is the position in the result list. Null means not returned in the top ten.
+Values are ranks. "none" means the page was not in the returned results (at most ten). DigUp reports no page for Markdown or images, so the file counts. The adoption bar was a gain on at least 3 questions and no loss. The gain was 0.
 
-| Stage | Parse, 26 pages | Derived size | Index size | Index time |
+| Stage | Parse, 26 pages | Derived output | Index size | Index time |
 | --- | --- | --- | --- | --- |
-| Baseline | not applicable | 0 | 1.90 MB | 41.6 s |
+| Baseline | n/a | 0 | 1.90 MB | 41.6 s |
 | Tesseract | 4.1 s | 1.06 MB | 2.29 MB | 54.0 s |
 | OCRia-nano | 6.3 s | 1.08 MB | 2.36 MB | 56.2 s |
 
-Each search took 0.41 to 0.52 s. The LoRA paper has a text layer, so LiteParse used it and ran OCR only on embedded images. That explains the low parse times.
+Search took 0.41 to 0.52 s per question. Parse times are short because the paper has a text layer, and OCR ran only on embedded images. Each time is one run.
 
-## Review of a02, page 6 (Table 2)
+## Review of a02, page 6
 
-Scope: an AI assistant checked the two DeBXXL rows and the table structure on this page only. No person reviewed it.
+Scope: two rows of Table 2 and their structure, one page of 26, reviewed by Claude. No person reviewed it.
 
-From the page image: DeBXXL (FT)* 1500.0M 91.8 97.2 92.0 72.0 96.0 92.7 93.9 92.9 91.1. DeBXXL (LoRA) 4.7M 91.9 96.9 92.6 72.4 96.0 92.9 94.9 93.0 91.3.
+| Row on the page | Values, MNLI to STS-B, then Avg. |
+| --- | --- |
+| DeBXXL (FT)* | 1500.0M parameters; 91.8 97.2 92.0 72.0 96.0 92.7 93.9 92.9, 91.1 |
+| DeBXXL (LoRA) | 4.7M parameters; 91.9 96.9 92.6 72.4 96.0 92.9 94.9 93.0, 91.3 |
 
-- **Tesseract:** values of both rows present. The two DeBXXL rows merge into one line. The QNLI to Avg. cells of the LoRA row sit in a separate block with no header. The header QQP, RTE, STS-B, Avg. is in another table. Fail: detached header.
-- **OCRia-nano:** values of both rows present, with CoLA and QNLI swapped in order in the FT row. The header cells run QQP, RTE, Avg., STS-B. One merged cell holds both row labels. The LoRA values share one cell with no row label. Fail: detached row label and misordered header.
+| Output | Observed | Verdict |
+| --- | --- | --- |
+| Tesseract | Parts of both rows share one line. The rest of each row sits lower, apart from the headers. The last three LoRA values are 16 lines down | Fail: values detached from headers |
+| OCRia-nano | Both names in one cell, LoRA values with no name. FT row prints 96.0 before 72.0 (CoLA and QNLI swapped). Avg. and STS-B change places, with their values | Fail: row label detached, two values out of order |
 
-Post-hoc probe, written after seeing results and so not evidence: the query "DeBXXL LoRA 4.7M GLUE adaptation methods table" ranked the original page 6 first in both indexes, with the derived page 6 second. Page 6 was indexed and findable. The q02 miss comes from the wording of the question.
+A later keyword query, written after the results, ranked the original page 6 first in both engine indexes. It is not evidence for the v1 result.
 
-## Deviations and corrections
+## Deviations from the frozen protocol
 
-- The first baseline run used a scorer that required a page number for Markdown files and images. It reported three false misses. The assistant fixed the scorer, ran again and kept the first run's rows in the log, marked superseded. The frozen files did not change.
-- The LiteParse log does not name the engine. The check uses the table-model signature, which is indirect.
-- OCRia-nano runs a table model that Tesseract has no counterpart for. Both used 250 dpi. The result therefore describes OCRia-nano as a package.
-- After the OCRia-nano download, the default engine becomes OCRia-nano. This is why every call sets the engine.
-- A plumbing test on a synthetic page showed Tesseract reading 5.9 as 59 while DigUp still ranked the page first. That result is excluded from the evidence.
+1. Evidence was never scored: only rank was scored.
+2. No person checked any page.
+3. All pages were indexed before the review.
+4. The 600 s limit applied per parser call. The 100 MB limit was not enforced.
+5. The first baseline used a wrong scorer for Markdown and images (three false misses). It was fixed and rerun. Its ledger rows remain, marked superseded.
 
-## What the vendor reports
+The public copy's `docs/deviations.md` has the full list. Its ledger keeps commit hashes from the private repository, so those hashes cannot be checked there.
 
-LlamaIndex lists these CPU numbers for LiteParse in its README. I did not re-run them. They use other documents and other metrics than my test.
+## Vendor figures
 
-| Benchmark | Tesseract (default) | OCRia-nano |
+From the LiteParse README, CPU runs. I did not re-run them, and they use other documents and metrics.
+
+| Benchmark | Tesseract | OCRia-nano |
 | --- | --- | --- |
 | ParseBench-2 | 48.7 | 59.2 |
 | OmniParseBench | 42.3 | 74.8 |
@@ -97,19 +92,42 @@ LlamaIndex lists these CPU numbers for LiteParse in its README. I did not re-run
 | BHL character error rate (lower is better) | 0.275 | 0.048 |
 | Pages per second | 14.2 | 27.8 |
 
-My result does not contradict these numbers. They measure other things on other documents.
-
 ## License
 
-The OCRia-nano weights use a modified OpenRAIL-M license, separate from the Apache 2.0 license of LiteParse. Evaluating, benchmarking and publishing results count as research use. Personal use is allowed. Commercial use is restricted above 2 million US dollars of revenue or funding, and use inside a competing document-parsing service is restricted outside research. This is my reading, not legal advice.
+OCRia-nano weights use a modified OpenRAIL-M license, separate from LiteParse's Apache 2.0. It counts evaluation and published benchmarks as research use and allows personal use. It restricts commercial use above 2 million US dollars of revenue or funding, and use in competing document-parsing services outside research. This is my reading, not legal advice.
 
-## Limits
+## Follow-up
 
-- One failing document, so no statistical claim.
-- The scans are synthetic.
-- An AI coding assistant (Claude) wrote the questions and scripts, ran the stages and did the one page review. I approved the frozen set. No person checked any page.
-- Evidence presence was never scored. Rank results do not show that the retrieved text answered the question.
-- Pages were indexed before the review, so a failed page was not kept out.
-- Expected evidence for the PDFs with a text layer came from that layer, not from page images.
-- The engine check is a log signature and not an engine name.
-- The open hypothesis, whether OCRia-nano helps on low-quality scanned tables that DigUp misses, is untested.
+Run a version 2 only with a real scan that DigUp misses. Freeze new questions, score evidence in code, and have a person review pages before indexing.
+
+## Second test: code search
+
+*Added 2026-11-29. Separate from the parsing test above. No OCR is involved.*
+
+**Question:** does DigUp's code search put the expected lines in its top three more often than a keyword search? **Answer under the frozen rule:** yes on behaviour questions in this one repository, by the minimum margin (3 of 9 against 0 of 9).
+
+| Item | Value |
+| --- | --- |
+| Corpus | [geo-agent-bench](https://github.com/Sakethv7/geo-agent-bench) at `5382e9e`, a clean clone |
+| DigUp | 0.6.1, `index --code`, then `search "code: <question>" --json -n 10`, network blocked by sandbox |
+| Keyword search | Case-insensitive substring match over DigUp's own line stretches, after removing stop words. Ranked by distinct words, then total matches |
+| Questions | 15 written by Claude from the README before it read source files. One dropped before the freeze (no answer in the code). Left: 9 behaviour, 5 name |
+| Expected lines | Written by Claude. Several accepted ranges where the code had several. No person checked them |
+| Hit | A result in an accepted file that shares at least one line with an accepted range |
+| Rule | A gap of 3 or more in top-three line hits on behaviour questions |
+| Runs | One, no retry, 42 result rows |
+
+| Type | Method | Lines, top 1 | Lines, top 3 | File, top 3 |
+| --- | --- | --- | --- | --- |
+| behaviour | DigUp | 0/9 | 3/9 | 3/9 |
+| behaviour | keyword | 0/9 | 0/9 | 0/9 |
+| name | DigUp | 3/5 | 3/5 | 4/5 |
+| name | keyword | 1/5 | 1/5 | 3/5 |
+
+A run with DigUp's relevance cutoff lowered (`--zgate -100`) gave the same top-1 and top-3 counts. Mean search time was about 0.9 s for DigUp and 0.01 s for keyword search. The two are not comparable, because DigUp starts a process per query and the keyword search runs inside the script.
+
+**Added after the run, outside the rule:** behaviour line hits in the top ten were 7/9 for DigUp and 1/9 for keyword search. Markdown and HTML files filled 21 of 27 behaviour top-three places for DigUp and 24 for keyword search, and only source ranges were accepted.
+
+**Limits:** one author for questions, answers, baseline and scorer. A gap of 3 on 9 questions is not statistical proof. Accepted ranges may be incomplete. One DigUp hit overlaps only the start of its accepted range. Neither method was restricted to source files. The README, which the questions came from, was in the index. The results do not show an advantage over VS Code search or any effect on daily work.
+
+**Deviation:** before the freeze commit, the file holding the question fingerprint still named the question file that by then held the expected lines. The fingerprint matched the saved original. Only that filename was corrected.
