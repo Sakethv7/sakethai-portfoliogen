@@ -2,7 +2,7 @@ A RAG system answers a question in two steps. First it searches a document store
 
 One score cannot show **which** step failed. The search can miss the right passage, or the model can misuse a passage it got. The fixes for these two problems are very different. So I score the two steps separately.
 
-## Two questions instead of one
+## Scoring retrieval and generation separately
 
 For each evaluation query, ask two questions and score them separately:
 
@@ -29,7 +29,7 @@ Each cell points somewhere different.
 
 **Suspicious pass: bad context, good answer.** People often miss this case because the score looks fine. The model answered from what it already knew, not from your documents. That stops working when the question is about something internal or recent. Count these separately. If the count goes up, the system depends more on luck.
 
-## The third failure: nothing to retrieve
+## Knowledge gaps
 
 Some questions have no answer in the corpus at all. Retrieval returns its best guess, which is wrong, and the query shows up as a retrieval failure. But tuning the retriever won't help, because the document doesn't exist.
 
@@ -45,7 +45,7 @@ These are **knowledge gaps**, and they belong to whoever owns the content, not t
 
 **Put cheap checks first.** Not every query needs a model to classify it. Rules can handle the obvious cases, and the LLM judge only needs to see what's left.
 
-## What this gives you
+## How the split guides fixes
 
 A bad number now points to a step. "Answer quality dropped 5%" does not say what to do. "Retrieval failures doubled after Tuesday's re-index" says where to look.
 

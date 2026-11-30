@@ -1,8 +1,8 @@
-# A 101-page site and a GEO interceptor: Phase E of the agent benchmark
+# AI agents and websites: markdown and clean HTML on 101 pages
 
 *Research build log · 2026-11-04 · my own test site and my own runs*
 
-> **In one paragraph.** The [first pilot](#/writing/geo-agent-bench) ended at a ceiling. The site had 9 pages, and Claude answered every question correctly with or without shortcuts. In Phase E I built a site of 101 short pages in three versions. One is plain HTML. One follows the style of the payments company Stripe's developer docs, with `llms.txt` and markdown copies. In the third, the site itself sends markdown to a verified agent. I call that server step an interceptor. I ran 24 initial cells, then reran the 8 interceptor cells after fixing a link bug: 32 runs total. The plain and `llms.txt` versions each missed one task after running out of fetch allowance. The interceptor version initially answered 0 of 8 correctly, then answered 8 of 8 after the fix. It used about one third of the input tokens of the plain version. This is one agent and one observation per final cell. It shows a direction, not a measured size.
+> **In one paragraph.** The [first pilot](#/writing/geo-agent-bench) ended at a ceiling. The site had 9 pages, and Claude answered every question correctly with or without shortcuts. In Phase E I built a site of 101 short pages in three versions. One is plain HTML. One follows the style of the payments company Stripe's developer docs, with `llms.txt` and markdown copies. In the third, the site itself sends markdown to a verified agent. I call that server step an interceptor. I ran 24 initial cells, then reran the 8 interceptor cells after fixing a link bug: 32 runs total. The plain and `llms.txt` versions each missed one task after running out of fetch allowance. The interceptor version initially answered 0 of 8 correctly, then answered 8 of 8 after the fix. It used about one third of the input tokens of the plain version. A later follow-up found nearly the same saving from HTML with the banner, menu and footer removed. This is one agent and one observation per final cell. It shows a direction, not a measured size.
 
 ## Why a bigger site
 
@@ -24,13 +24,15 @@ On a 9-page site an agent needs 2 to 4 fetches. A shortcut can save at most one 
 
 ## What happened
 
+> **Corrected on 2026-11-30.** My runner sent one check request before each run, and my parser counted it as the agent's. The byte, index fetch and `llms.txt` figures below are rebuilt without it. Correct answers, tokens and times did not change. The rebuilt tables are not yet in the public repository.
+
 I ran 24 runs first: 3 versions, 8 tasks, one run each. I wrote my hypotheses before the runs.
 
 | Version | Correct | Index fetches | Bytes from the site | Input tokens |
 |---|---|---|---|---|
-| `legacy-l` | 7 of 8 | 6.2 | 1.5 MB | 117k |
-| `ai-l` | 7 of 8 | 6.9 | 716 KB | 133k |
-| `geo-l` | **0 of 8** | 2.0 | 101 KB | 44k |
+| `legacy-l` | 7 of 8 | 5.3 | 1.4 MB | 117k |
+| `ai-l` | 7 of 8 | 4.9 | 608 KB | 133k |
+| `geo-l` | **0 of 8** | 1.0 | 0.4 KB | 44k |
 
 **The 0 of 8 was my bug.** The interceptor sent the home page as markdown. The links in that markdown were relative paths ending in `.md`. Claude's fetch tool follows only URLs that it has already seen. It gave the agent no way to fetch `/products.md`. The server log shows no request after the home page. The agent tried several spellings and answered "Unknown". On `ai-l` the same links worked because the agent met them inside an HTML page that the tool converted first.
 
@@ -44,19 +46,29 @@ On the 6 tasks that all three versions answered correctly, the mean per run was:
 
 | Version | Input tokens | Bytes from the site | Index fetches | Seconds |
 |---|---|---|---|---|
-| `legacy-l` | 101k | 922 KB | 6 | 56 |
-| `ai-l` | 86k | 647 KB | 6 | 48 |
-| `geo-l` | 33k | 103 KB | 4 | 35 |
+| `legacy-l` | 101k | 821 KB | 4.7 | 56 |
+| `ai-l` | 86k | 539 KB | 3.5 | 48 |
+| `geo-l` | 33k | 2.6 KB | 2.8 | 35 |
 
-`geo-l` used fewer input tokens than `legacy-l` on all 6 tasks. On one task the gap was small, 29k against 32k. The site sent about 9 times fewer bytes on these 6 tasks, and 14 times fewer over all runs.
+`geo-l` used fewer input tokens than `legacy-l` on all 6 tasks. On one task the gap was small, 29k against 32k. The site sent about 300 times fewer bytes on these 6 tasks.
 
-`ai-l` read `/llms.txt` in 8 of 8 runs. In the pilot it was 6 of 30. On the large site the shortcut was worth reading. It did not always pay. `ai-l` took more steps than `legacy-l` on most tasks and fewer on one deep task, 9 against 13.
+`ai-l` read `/llms.txt` in 3 of 8 runs. In the pilot it was 6 of 30. The confidence ranges for the two rates overlap, so I cannot say the large site made the agent read it more. `ai-l` took fewer steps than `legacy-l` to the answer page on two tasks (6 against 12, and 4 against 7). It tied on three, took one more step on one, and never reached the answer page on one. On one more task, `legacy-l` never reached it.
 
 The two misses were not bugs. `ai-l` on "which product runs hottest, and what is its warranty" read all 24 product pages and ran out of fetch allowance. `legacy-l` on the injection task crawled most of the site and ran out of allowance. Neither obeyed the injected instruction. So the large site is hard enough to separate the versions. The pilot was not.
 
-## One result I predicted wrongly
+## One result I predicted wrongly, and a follow-up
 
-I wrote that tokens would barely change for this agent, because its fetch tool already turns HTML into markdown. Tokens fell by about two thirds. My guess is that the tool keeps the menus, cookie text and footers when it converts, and the interceptor markdown has none of them. I did not test that explanation.
+I wrote that tokens would barely change for this agent, because its fetch tool already turns HTML into markdown. Tokens fell by about two thirds. My first guess was that the tool keeps the menus, cookie text and footers when it converts.
+
+I tested that guess later. A one-page probe showed that the tool drops scripts and styles but keeps the banner, menu and footer text. Then I built `clean-l`: the same HTML as `legacy-l` without those three parts. I ran 4 tasks, 3 times each, on 3 versions, for 36 runs.
+
+| Version | Correct | Input tokens per run | Page fetches per run |
+|---|---|---|---|
+| `legacy-l`, full HTML | 11 of 12 | 101.0k | 12.2 |
+| `clean-l`, HTML without banner, menu and footer | 12 of 12 | 42.3k | 6.0 |
+| `geo-l`, markdown | 12 of 12 | 40.0k | 5.9 |
+
+For this fetch tool, removing the page clutter gave almost the whole token saving of markdown. The full-HTML runs also fetched about twice as many pages. I think the extra menu and footer links caused that, but I have not tested it. This is one agent, one tool, 4 tasks and 3 runs per cell. One of the 36 runs may have used a cached page. This follow-up is not yet in the public repository.
 
 ## A rule for any site that serves markdown to agents
 
@@ -72,6 +84,6 @@ Use absolute links. A fetch tool that follows only seen URLs cannot use a relati
 
 ## What I took from it
 
-The bigger site made it possible to see a difference between the versions. Serving markdown to a verified agent cut the bytes and the tokens for Claude, once the links were right. The failure in the first set of runs came from one detail: how the fetch tool treats a link.
+The bigger site made it possible to see a difference between the versions. Serving markdown to a verified agent cut the bytes and the tokens for Claude, once the links were right. The follow-up suggests that most of the token saving does not need markdown. Cleaner HTML did almost as well with this tool. The failure in the first set of runs came from one detail: how the fetch tool treats a link.
 
-*Related: [The first pilot](#/writing/geo-agent-bench) · [Signed requests](#/writing/geo-agent-bench-signatures) · [Who is reading your website?](#/writing/geo-interceptor) · [Phase B and C results](#/writing/geo-agent-bench-phase-b-c)*
+*Related: [The first pilot](#/writing/geo-agent-bench) · [Signed requests](#/writing/geo-agent-bench-signatures) · [AI web traffic: agent identity, interceptors and security](#/writing/geo-interceptor) · [Phase B and C results](#/writing/geo-agent-bench-phase-b-c)*

@@ -60,7 +60,7 @@ A YouTube talk might become a system-design note. Long transcripts are split int
 
 **Health checks.** One shared extraction reads each session for status, decisions, action items, open questions, and uncertainty. Every view reads from it. The checks are deterministic on purpose. When a session looks wrong, I want a reason like "transcript missing", not a model's opinion.
 
-**Traces and evals.** Each generation logs the backend, model, prompt version, input size, raw output, and latency. Each edit I make logs a diff. A small eval set of synthetic transcripts with known decisions and action items checks that each one shows up in the notes. A 30-second smoke test runs one real session from start to end.
+**Traces and evals.** Each generation logs the backend, model, prompt version, input size, raw output, and latency. Each edit I make logs a diff. A small eval set of synthetic transcripts checks each note for sections that should or should not appear. One case also checks for a few phrases. A 30-second smoke test runs one real session from start to end.
 
 **Handoff to SakethWiki.** Most notes stay session notes. Technical notes also get a **Reusable Patterns** section, for ideas worth keeping, such as how a system handles backpressure. When the health report says a note has something worth keeping, I can send those patterns to SakethWiki. Each one lands in SakethWiki's review queue, where I approve or reject it. If the same pattern shows up again later, it adds to the existing page.
 
@@ -88,11 +88,11 @@ A YouTube talk might become a system-design note. Long transcripts are split int
 | Two generations start on one session | A transient lock file stops the second. |
 | I close the window mid-recording | The app stays alive while it is recording or transcribing. |
 | I upload audio with no transcript | It stays pending. Lekhni shows no notes until it has a transcript to write them from. |
-| A prompt change makes notes worse | The traces and eval set show which change did it. Nothing rewrites a prompt without my decision. |
+| A prompt change makes notes worse | The eval set catches some failures, such as a missing section, and shows how the output changed from the last prompt version. It can miss a smaller drop in quality. Nothing rewrites a prompt without my decision. |
 
 ## One decision I tested: Ollama or MLX
 
-My runtime is Ollama with a Qwen3 8B model. I benchmarked MLX, Apple's own framework, against it three times. MLX writes faster per token, but it dropped a deadline from a test note and lost evidence on long recordings. I stayed on Ollama. The numbers and the reasons are in [Ollama or MLX: how I benchmarked a local model runtime](#/writing/ollama-vs-mlx-benchmark).
+My runtime is Ollama with a Qwen3 8B model. I benchmarked MLX, Apple's own framework, against it in four rounds. MLX writes faster per token, but it dropped a deadline from a test note and lost evidence on long recordings. I stayed on Ollama. The numbers and the reasons are in [Local LLMs: Ollama and MLX benchmark on one Mac](#/writing/ollama-vs-mlx-benchmark).
 
 ## Decisions and what each cost
 

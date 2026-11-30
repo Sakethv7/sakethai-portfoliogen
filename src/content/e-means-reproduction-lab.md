@@ -1,4 +1,4 @@
-# When do mini-batch updates beat Lloyd's k-means?
+# Clustering: e-means compared with Lloyd's k-means on an Apple M4
 
 *Applied research · Experimental AI engineering · Apple M4 CPU*
 
@@ -72,7 +72,7 @@ campaign contained 20 completed runs: two algorithms across 10 seeds. There
 were no failed or invalid runs in V5, the final campaign version, and every
 pair's initialization hash matched.
 
-## The timing bug that changed the experiment
+## A timing bug in the first harness
 
 My first harness exposed Lloyd's held-out error after every epoch by rebuilding
 a one-iteration Faiss clustering wrapper 25 times. A direct test compared that

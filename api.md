@@ -1223,7 +1223,7 @@ The first entry is the default view. Its `id` must be `public`. The record's own
 | `case-study` | Engineering case study | `digup-parse-experiment-case-study` |
 | `technical` | Technical report | `digup-parse-experiment-technical` |
 
-The record: slug `digup-parse-experiment`, kind `Research note`, status `Published`, date `2026-11-25`, title "Testing local OCR as an upgrade to DigUp search". Its `plain` sentence has 25 words or fewer and states the result. The static route `body` field uses the public view's file.
+The record: slug `digup-parse-experiment`, kind `Research note`, status `Published`, date `2026-11-25`, title "Search evaluation: DigUp file search, local OCR and code search". Its `plain` sentence has 25 words or fewer and states the result. The static route `body` field uses the public view's file.
 
 ### Hash contract
 
@@ -1243,3 +1243,53 @@ The record: slug `digup-parse-experiment`, kind `Research note`, status `Publish
 ### Unchanged
 
 Every other record, route, test and contract stays as it is.
+
+## Article text contracts (ADR-067, proposed 2026-11-30)
+
+## Visual Level
+
+```mermaid
+flowchart TD
+    A[Pass route and article HTML] --> B[Run the body function]
+    B --> C{Is the root element found once?}
+    C -- no --> D[Throw an error that names the route]
+    C -- yes --> E[Return the page with the article inside]
+    classDef new fill:#dbeafe,stroke:#2563eb,color:#111827
+    classDef fail fill:#fee2e2,stroke:#dc2626,color:#111827
+    class B,C,E new
+    class D fail
+```
+
+Blue is new. Red is the failure path.
+
+### Function
+
+```ts
+// scripts/routes.ts
+export function renderBody(html: string, route: RouteHead, articleHtml: string): string
+```
+
+| Input | Meaning |
+|---|---|
+| `html` | The page after `renderHtml` has set the head tags |
+| `route` | Gives the title, the description and the path for error text |
+| `articleHtml` | Output of `prepareArticle(...).html` |
+
+**Returns:** the same page with `<div id="root"><article>` holding an `<h1>` title, a `<p>` description and the article HTML. Title and description are escaped.
+
+**Errors:** throws `prerender: root element not found once for "<path>"` or `prerender: empty article for "<path>"`.
+
+### Invariants
+
+1. Head tags do not change.
+2. Only routes with `body` and without `canonicalPath` get article text.
+3. A note with views puts only the public view in the file.
+4. The inserted text comes only from the note file and the route record, both of which are already public.
+
+### Tests
+
+1. The function inserts the title, description and article once.
+2. It throws on a missing root element and on an empty article.
+3. After a build, each article route file holds its title and a phrase from its note outside any script.
+4. After a build, the home page, `404.html` and redirect pages have an empty root element.
+5. Manual check after deploy: fetch five pages without JavaScript and read the text.

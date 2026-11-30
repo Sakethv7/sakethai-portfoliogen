@@ -1,10 +1,10 @@
 I built the SDLC Intelligence Agent for the GitLab AI Hackathon. SDLC means the software development life cycle: writing, reviewing, testing and shipping code. GitLab is a service where teams store code and run automated build pipelines. The agent is a bot that watches a GitLab project, reviews changes against security policy and explains failed builds. It is a small service, so this note is short and not a full system-design document.
 
-## The idea
+## The problem
 
 In my view, AI tools already help people write code, but much of the slow work happens around the code. Security review often comes late. Merge requests (proposed code changes) skip process steps. Pipeline failures wait for someone with time to look at them. And there is often no clear weekly summary of what shipped. I wanted agents that react to real GitLab events and post their results where the team already looks. A chat window was not the goal.
 
-## The shape
+## Architecture
 
 One webhook server, one orchestrator, and four agents. GitLab sends an event, the server turns it into a small context (project, merge request, pipeline), and the orchestrator picks the agents.
 

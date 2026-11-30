@@ -2,15 +2,15 @@ An evaluation dashboard for an AI assistant shows average scores for relevance, 
 
 This note proposes a **retrieval quality review**: a short meeting every week. The people who own the assistant open the worst-scoring questions from the last seven days and decide what to fix. They work on real rows, not on a summary report.
 
-The review needs one thing first. People must be able to find the job that produced the scores. On a production assistant I evaluate, I could not.
+The review needs one thing first. People must be able to find the job that produced the scores. In a growing system, that is not always easy.
 
-## A scoring job I could not find
+## When nobody can find the scoring job
 
-On a production assistant I evaluate, a new dataset shows up in the experiments view every day. Each one carries LLM-as-judge scores for retrieval relevance, answer correctness and hallucination. The results are there. I could not find the job that produces them.
+Picture a new dataset that appears in the experiments view every day. Each one carries LLM-as-judge scores for retrieval relevance, answer correctness and hallucination. The results are there, but the job that produces them is not in plain sight.
 
-It might be a scheduled notebook, a workflow in another repo, or a script on someone's account. Searching the codebase for the judge prompt, the metric names, or the dataset name did not lead to it. Each of those is a normal way for an evaluation job to end up scattered.
+It might be a scheduled notebook, a workflow in another repo, or a script on someone's account. A search of one codebase for the judge prompt, the metric names or the dataset name can come up empty. Each of those places is a normal way for an evaluation job to end up scattered.
 
-Observability means being able to see what a system did and why. This gap is different from the one in [How fast can you open the trace behind a bad answer?](#/writing/traces-people-can-reach). There the trace exists but takes too long to reach. Here the scores exist, but nobody can say where the job that makes them lives. That causes three problems. Nobody can change a judge prompt they cannot find. Nobody can explain why a metric moved without knowing which judge version computed it. And nobody can trust a dataset when its source is unknown.
+Observability means being able to see what a system did and why. This gap is different from the one in [RAG observability: finding the trace behind a bad answer](#/writing/traces-people-can-reach). There the trace exists but takes too long to reach. Here the scores exist, but nobody can say where the job that makes them lives. That causes three problems. Nobody can change a judge prompt they cannot find. Nobody can explain why a metric moved without knowing which judge version computed it. And nobody can trust a dataset when its source is unknown.
 
 I think an evaluation pipeline needs the same basics as the system it measures: an owner, a location, a schedule, and a way to read what it did.
 
@@ -61,6 +61,6 @@ A review takes people's time every week, and it only pays off if the buckets lea
 
 There is also a privacy cost, the same one as with traces. Reviewers read real user questions, so decide who sees them and for how long before the meeting starts.
 
-## A simple test
+## A check for your own pipeline
 
 Pick a score from today's dashboard. Time how long it takes to find the job that produced it, the judge prompt version, and the traces of the queries it scored. If you can do it in a minute, the setup works. If you cannot, I would fix that before adding another metric.

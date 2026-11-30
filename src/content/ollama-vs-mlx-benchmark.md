@@ -1,8 +1,8 @@
-# Ollama or MLX: how I benchmarked a local model runtime
+# Local LLMs: Ollama and MLX benchmark on one Mac
 
 *Engineering note · 2026-10-29 · measured on my own Mac, mostly single runs*
 
-> **In one paragraph.** Lekhni, my local note-taking and meeting-summarizing app, runs a Qwen3-8B model through Ollama, a free program that runs AI models on a laptop. MLX, Apple's machine-learning framework, is often called faster on Apple Silicon. I tested both with the same model on the same Mac, in four rounds over two days. MLX writes 10 to 20% faster per token and uses less energy. But MLX 4-bit dropped a deadline from a test note in 20 of 20 runs, and under a JSON schema some of its answers ran to the output cap and lost evidence. MLX 6-bit fixes the deadline but is slower per token and uses about 3 GB more memory. Lekhni stays on Ollama.
+> **In one paragraph.** Lekhni, my local note-taking and meeting-summarizing app, runs a Qwen3-8B model through Ollama, a free program that runs AI models on a laptop. MLX, Apple's machine-learning framework, is often called faster on Apple Silicon. I tested both with the same model on the same Mac, in four rounds from September to October 2026. MLX writes 10 to 20% faster per token and uses less energy. But MLX 4-bit dropped a deadline from a test note in 20 of 20 runs, and under a JSON schema some of its answers ran to the output cap and lost evidence. MLX 6-bit fixes the deadline but is slower per token and uses about 3 GB more memory. Lekhni stays on Ollama.
 
 ## The question and the setup
 
@@ -57,7 +57,7 @@ LM Studio can run the same file with either engine, so every test below used LM 
 
 **Why the deadline dropped.** I ran `scratch_guided` 20 times per setup. MLX 4-bit dropped "Thursday" in 20 of 20 runs. MLX 6-bit and llama.cpp dropped it in 0 of 20. The model is the same, so the 4-bit rounding in MLX is the likely cause. I have not shown which part matters.
 
-**Why answers hit the cap.** The model fell into a repetition loop in the list of key terms. After 23 distinct terms, one answer cycled through the same 10 until the cap. The repair copied the loop. This happened only on LM Studio's chat route with MLX: 15 cut-offs in 18 calls. The same prompt sent the way Lekhni sends it to Ollama gave 0 in 135. Capping the term list at 15 items gave 0 in 18. A second cap on item length stalled MLX for about 30 minutes, so I do not use it.
+**Why answers hit the cap.** The model fell into a repetition loop in the list of key terms. After 23 distinct terms, one answer cycled through the same 10 until the cap. The repair copied the loop. This happened only on LM Studio's chat route with MLX: 15 cut-offs in 18 calls. Sent on LM Studio's raw route, the way Lekhni sends it to Ollama, the prompt gave 0 cut-offs in 180 calls, 90 on each engine. Capping the term list at 15 items gave 0 in 18. A second cap on item length stalled MLX for about 30 minutes, so I do not use it.
 
 **Heat and energy.** I measured chip power and thermal pressure with Apple's `powermetrics`. It needs root, so I ran it with `sudo` in my own Terminal. The test script itself never used sudo.
 
@@ -104,7 +104,7 @@ The cut-off cause is no longer a reason, because the term cap fixes it. What I g
 
 ## Limits and what I would change
 
-The power test has 3 runs per engine. The pipeline test has 1 run per setup. The short-meeting test has one meeting. Granola's note is a reference, not the truth. I did not check whether llama.cpp's 58 extra evidence items are content or repeats. The 356 count came from an earlier harness. Ollama's total time moved from 22.1 to 15.7 minutes between two runs of the same recording, so one run is a direction, not a result.
+The power test has 3 runs per engine. The pipeline test has 1 run per setup. The short-meeting test has one meeting. Granola's note is a reference, not the truth. I did not check whether llama.cpp's 58 extra evidence items are content or repeats. The 356 count came from an earlier harness. I have not published raw result files for rounds 2 and 3 or for the power test. Ollama's total time moved from 22.1 to 15.7 minutes between two runs of the same recording, so one run is a direction, not a result.
 
 Next time I would save the text of every cut-off answer, which would have found the cause a day sooner. I would read system-wide memory from round 1, as I did in round 4, not process memory. And I would run each long recording more than once.
 
@@ -116,4 +116,4 @@ Next time I would save the text of every cut-off answer, which would have found 
 - 9to5Mac, [LM Studio expands beyond chat with Bionic](https://9to5mac.com/2026/07/16/lm-studio-expands-beyond-chat-with-bionic-a-new-ai-agent-app-for-open-models/)
 - Qwen, [Qwen3-8B model card](https://huggingface.co/Qwen/Qwen3-8B)
 
-*Related: [Lekhni: system design of a local-first meeting-notes app](#/writing/lekhni-system-design) · [Choosing local Qwen models: memory, context and JSON](#/writing/choosing-local-qwen-models)*
+*Related: [System design: Lekhni, a local meeting-notes app](#/writing/lekhni-system-design) · [Local LLMs: Qwen model choice, memory and JSON output](#/writing/choosing-local-qwen-models)*

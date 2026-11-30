@@ -23,7 +23,7 @@ Industrial machines and edge compute stay off the hero, the meta description, an
 Every note must read clearly to a non-engineer in its first paragraph. Engineers get the detail below it. Saketh flagged the old notes as declarative and slop-like. These rules stop that.
 
 1. **Say what happened, not a slogan.** No aphorisms such as "Without them, quality is a feeling" or "X is not Y, it is Z". State the fact, the number or the step.
-2. **Titles describe the note.** A title says what was tested or built. No slogan titles such as "Traces nobody opens are not observability".
+2. **Titles describe the note.** A title says what was tested or built. No slogan titles such as "Traces nobody opens are not observability". Start with the topic area, then say what the note covers, such as "RAG evaluation: scoring retrieval and answers separately" (added 2026-11-30, Saketh).
 3. **Introduce every person and company once.** At first mention, say who they are in a few words: "Hamel Husain, a machine learning engineer who teaches AI evaluation". Do not cite a bare surname.
 4. **Gloss each technical term at first use** in plain words, in the same sentence or the next. Keep the precise term (the 2026-10-09 override still holds).
 5. **Open with the situation.** The first paragraph says what problem came up, what I did and what I found, in everyday words.

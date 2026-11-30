@@ -64,6 +64,16 @@ test('each view states the code search result with its limits', async () => {
   }
 });
 
+test('each view reports the 2026-11-30 later checks as later checks', async () => {
+  for (const path of Object.values(files)) {
+    const body = await read(path);
+    assert.match(body, /2026-11-30/);
+    assert.match(body, /12th|\| 12 \| 11 \|/);
+    assert.match(body, /(does|do) not change|change no score/);
+    assert.match(body, /one piece per file|one per file|best stretch per file/);
+  }
+});
+
 test('no note file holds a private path, project or file name', async () => {
   for (const [id, path] of Object.entries(files)) {
     const body = await read(path);

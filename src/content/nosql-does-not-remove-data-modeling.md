@@ -1,10 +1,10 @@
-# Why a NoSQL database still needs a data model
+# Data engineering: data modeling with a NoSQL database
 
 Teams often frame the database choice as "old SQL" against "modern NoSQL". I think a more useful frame is three questions. How will the application read and write the data? How consistent must it be? And where should the hard work happen?
 
 A NoSQL database, such as Amazon's DynamoDB, stores records by key and lets each record change shape over time. It does not ask for a fixed table design up front. That can make it look as if no data model is needed. In my work on the data behind a production AI system, the modeling work did not go away. It moved to the data pipeline and the reports. For that kind of system I ask three things. What must happen while the user waits? What can happen later in a pipeline? And what records will let us explain a bad outcome?
 
-## Start with the work the data must do
+## Choosing between relational and NoSQL stores
 
 I use a relational (SQL) database when the main work needs many joins across entities or transactions that change several records at once. Orders, payments, permissions and inventory reservations are common examples. A relational database gives transactions, constraints and joins as built-in features.
 
@@ -45,7 +45,7 @@ ETL (extract, transform, load) or ELT is the data integration step. It checks so
 
 For example, interaction records can be the main fact table, and live-agent and case-creation records can be outcome facts. Grain means what one row stands for, such as one question or one support case. These tables have different grains. So I do not add them into one "session" total just because they share a user or session-like identifier. I keep each grain, and I connect rows only where the identifier, the event order and the match strength support it.
 
-## A shared ID does not prove a link
+## Joining records across sources
 
 A NoSQL store does not remove the links between sources. It makes the rules for those links more important.
 
@@ -53,7 +53,7 @@ Suppose an interaction record, a support handoff and a case record each contain 
 
 My rule: keep the raw IDs, the source system, the timestamps and a match-strength field in the analytical output. An exact identifier match can be strong. A match on user and time window is weaker. An unmatched row stays unmatched. I do not force it into a chart to make the chart look complete.
 
-## Keep the write log apart from the application timeline
+## Database write times and application times
 
 In DynamoDB, the first write of a record and a later update are different operations:
 
@@ -62,7 +62,7 @@ In DynamoDB, the first write of a record and a later update are different operat
 
 An application timestamp says when the application created or saw an event. It does not prove when the database accepted the write. To investigate a write delay, I match the application event with the related `PutItem` or `UpdateItem` API event, and with any retries, failures and throttling. If these different clocks are treated as one, the incident story can be wrong.
 
-## Avoid full-table scans in a refresh
+## Incremental report refreshes
 
 A costly mistake in report refreshes is to read a whole operational table, load it into a reporting process, and filter it afterward. By then the read cost is already paid.
 
@@ -80,7 +80,7 @@ This design makes retries and restarts easy to explain. It also makes freshness 
 
 Splitting a full backfill across parallel workers can help when a full read is necessary. But more workers can also compete for the same capacity and get throttled. Before adding workers, I measure read capacity, throttled requests, latency, retry count and total completion time. I aim for a safe, predictable refresh, not the highest worker count.
 
-## Split the pipeline into steps that can be retried
+## Pipeline steps and retries
 
 A DAG (directed acyclic graph) is the ordered list of steps a scheduler runs. A useful ETL DAG has steps that someone can inspect and retry one at a time:
 
@@ -90,7 +90,7 @@ extract -> validate -> normalize -> deduplicate -> publish -> monitor
 
 Each step needs an owner, a contract for its input and output, a rule for what to do on failure, and a record that it finished. Where possible, a step should be idempotent. That means a rerun on the same input window must not create duplicate rows. I think this matters more than the choice of scheduler, whether Airflow, Glue, Databricks or another tool.
 
-## Cache and TTL need written rules
+## Cache and TTL rules
 
 I add a cache only after I measure a repeated read bottleneck. Then I define the cache key, the event that clears an entry, the maximum age of an entry, a target hit rate, and what happens on a miss. Without a rule for clearing entries, a cache becomes a second database that gives old answers.
 

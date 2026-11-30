@@ -2303,3 +2303,49 @@ Caption: Grey exists today: the finished experiment and the deploy step. Blue is
 3. **Where it lists.** The note lists in Writing as a Research note. Should it also appear on the home page, as ADR-063 chose not to for the goal-contract note?
 4. **Drafts.** Approved 2026-11-25 and moved to `src/content/`. The public file takes the note's slug as its name.
 5. **Code against docs.** None found. ADR-043 keeps `?section=` for headings, and this ADR does not change it.
+
+## ADR-067: Put the article text in each article's page file
+
+**Status:** proposed 2026-11-30. No code until you approve.
+
+### Visual Level
+
+```mermaid
+flowchart TD
+    A[Need article text without JavaScript] --> B{Add a new framework?}
+    B -- no --> C[Reuse the article renderer at build time]
+    C --> D{Does React need to attach to that HTML?}
+    D -- no --> E[Let React replace it as it loads]
+    E --> F{Does a note fail to render?}
+    F -- yes --> G[Fail the build]
+    F -- no --> H[Publish pages that hold their text]
+    classDef new fill:#dbeafe,stroke:#2563eb,color:#111827
+    classDef fail fill:#fee2e2,stroke:#dc2626,color:#111827
+    class C,E,H new
+    class G fail
+```
+
+Blue is the chosen path. Red is the failure path. Level 3 explainer: [adr-067-article-text-flow.html](docs/visuals/adr-067-article-text-flow.html).
+
+### Context
+
+Article page files have an empty body. See the evidence and its limit in `architecture.md`.
+
+### Options
+
+1. **Keep the site as it is.** No work. Tools without JavaScript still get no article.
+2. **Insert the rendered Markdown at build time.** Reuses `prepareArticle`. React replaces the inserted HTML when it loads.
+3. **Server rendering with hydration.** The file would match the full React page. It needs changes to theme, routing and every component that reads the browser.
+4. **Move to a static site framework.** It handles this by design. It means rewriting the site.
+
+### Decision
+
+Option 2.
+
+### What we give up
+
+- The file does not look like the final page. It holds the title, the plain sentence and the article, with no header, menu or view tabs.
+- A visitor may see that plain text for a moment before the full page appears.
+- Page files get larger by the size of each article.
+- The browser renders the article again, so the same work happens twice.
+- List pages and the home page still have no body text.

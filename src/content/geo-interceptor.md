@@ -1,6 +1,6 @@
-# Who is reading your website? Interceptors and security in the age of GEO
+# AI web traffic: agent identity, interceptors and security
 
-**GEO** (generative engine optimization) is the work of getting a business cited in AI answers. The marketing side is in a companion note, [SEO, AEO, GEO: how buyers find a business now](#/writing/seo-aeo-geo). This note covers the other side.
+**GEO** (generative engine optimization) is the work of getting a business cited in AI answers. The marketing side is in a companion note, [SEO, AEO and GEO: how buyers find businesses through AI](#/writing/seo-aeo-geo). This note covers the other side.
 
 To be cited, a site has to let AI crawlers and agents read it. The same open door lets in visitors the business does not want: scrapers that ignore its rules, and clients that pretend to be someone else. So a business now has two jobs at the edge of its website. It must serve good agents well. It must also find out who each agent is, and what it wants, before it answers.
 
@@ -18,7 +18,7 @@ The third class is the hardest to see. NEC is one example of a company that buil
 
 HUMAN explains why that kind of agent is hard to detect. Local agents "operate within user browsers, inheriting the same fingerprints, session states, and network characteristics as legitimate manual activity." The NEC release does not say how its agent identifies itself to the sites it visits. *My reading:* a website that sorts traffic only by user-agent string may not see such an agent as an agent at all.
 
-## A name is a claim, robots.txt is a request
+## Limits of user agent names and robots.txt
 
 Most of this rests on one fact. A website cannot trust what a visitor says about itself.
 
@@ -42,7 +42,7 @@ Use the method each operator documents. A valid signature or IP match proves who
 
 ## What vendors sell at the edge
 
-Several companies work at the **edge**, the network layer in front of a website. Cloudflare calls a bot verified when it "is transparent about who it is and what it does," proven by a signature, a published IP list or reverse DNS. Since 1 July 2026 its docs mark each verified bot as Direct or Intermediary in a metadata field. For sites that charge for crawling, it answers an unpaid AI crawler with HTTP status 402 and the price in a header ([verified bots](https://developers.cloudflare.com/bots/concepts/bot/verified-bots/), [pay per crawl](https://developers.cloudflare.com/ai-crawl-control/features/pay-per-crawl/use-pay-per-crawl-as-ai-owner/verify-ai-crawler/)). Scrunch, a GEO software company, and Adobe detect AI visitors at the CDN (the content delivery network that serves the site's pages) and serve them server-rendered HTML with "structured summaries," while human visitors get the normal site and Googlebot and Bingbot are not routed ([Scrunch FAQ](https://scrunch.com/faqs/what-is-scrunch-agent-experience-platform-axp-and-how-does-it-work), [Adobe docs](https://experienceleague.adobe.com/en/docs/llm-optimizer/using/resources/optimize-at-edge/overview)).
+Several companies work at the **edge**, the network layer in front of a website. Cloudflare calls a bot verified when it "is transparent about who it is and what it does," proven by a signature, a published IP list or reverse DNS. Since 1 July 2026 its docs mark each verified bot as Direct or Intermediary in a metadata field. For sites that charge for crawling, it answers an unpaid AI crawler with HTTP status 402 and the price in a header ([verified bots](https://developers.cloudflare.com/bots/concepts/bot/verified-bots/), [pay per crawl](https://developers.cloudflare.com/ai-crawl-control/features/pay-per-crawl/use-pay-per-crawl-as-ai-owner/verify-ai-crawler/)). Scrunch, a GEO software company, and Adobe detect AI visitors at the CDN (the content delivery network that serves the site's pages) and serve them server-rendered HTML with "structured summaries," while human visitors get the normal site ([Scrunch guide](https://scrunch.com/how-tos/how-to-serve-ai-optimized-content-directly-to-llms/), [Adobe docs](https://experienceleague.adobe.com/en/docs/llm-optimizer/using/resources/optimize-at-edge/overview)).
 
 ## What a GEO interceptor does
 
@@ -66,13 +66,13 @@ The same order exists for agents that call tools. In Amazon Bedrock AgentCore Ga
 
 **4. Record and report.** Every decision is a row with the identity level, the claimed agent and version, the class, the decision, and the outcome. From those rows a business can answer real questions. Which agents read our pricing page? Which claimed agents failed verification? Which clients ignored our robots.txt rules?
 
-## The cloaking line
+## Cloaking risk
 
 Serving a different version to bots has a known risk. Google's spam policies define **cloaking** as "presenting different content to users and search engines with the intent to manipulate search rankings." One of Google's examples is inserting text or keywords into a page only when the requesting user agent is a search engine ([Google spam policies](https://developers.google.com/search/docs/essentials/spam-policies)).
 
-Both vendors above stay clear of that line in the same way. Scrunch does not route Googlebot or Bingbot. Adobe says its service does not affect SEO bots. *My reading:* the safe rule is to change the format, not the meaning. The agent view can drop scripts, menus, and layout. It should not say anything the human page does not say.
+Adobe says its service sends optimized HTML only to AI agents, with no effect on human visitors or SEO bots ([Adobe docs](https://experienceleague.adobe.com/en/docs/llm-optimizer/using/resources/optimize-at-edge/overview)). Scrunch says human visitors see the site as it is. An earlier version of this note also said Scrunch does not route Googlebot or Bingbot. I could not confirm that on its current pages. *My reading:* the safe rule is to change the format, not the meaning. The agent view can drop scripts, menus, and layout. It should not say anything the human page does not say.
 
-## Two pieces of advice that fail
+## Two common pieces of interceptor advice
 
 **"Send AI crawlers an empty page with only JSON-LD."** JSON-LD is structured data hidden in a page's code. Google says its AI features need no special markup, and that structured data should stay consistent with the visible text ([Google Search Central](https://developers.google.com/search/docs/appearance/ai-features)). A page of only structured data, while humans see a full page, moves toward the cloaking line.
 
@@ -103,7 +103,7 @@ The same limit applies to regulations. The interceptor can enforce the business'
 - IETF, [Web Bot Auth working group](https://datatracker.ietf.org/wg/webbotauth/).
 - Cloudflare, ["Perplexity is using stealth, undeclared crawlers to evade website no-crawl directives"](https://blog.cloudflare.com/perplexity-is-using-stealth-undeclared-crawlers-to-evade-website-no-crawl-directives/), 4 Aug 2025.
 - Cloudflare, [Verified bots](https://developers.cloudflare.com/bots/concepts/bot/verified-bots/) and [Verify your AI crawler (pay per crawl)](https://developers.cloudflare.com/ai-crawl-control/features/pay-per-crawl/use-pay-per-crawl-as-ai-owner/verify-ai-crawler/).
-- Scrunch, ["What is Scrunch Agent Experience Platform (AXP) and how does it work?"](https://scrunch.com/faqs/what-is-scrunch-agent-experience-platform-axp-and-how-does-it-work)
+- Scrunch, ["How to serve AI-optimized content directly to LLMs"](https://scrunch.com/how-tos/how-to-serve-ai-optimized-content-directly-to-llms/)
 - Adobe, [Optimize at Edge overview](https://experienceleague.adobe.com/en/docs/llm-optimizer/using/resources/optimize-at-edge/overview).
 - AWS, ["Secure AI agents with Policy and Lambda interceptors in Amazon Bedrock AgentCore gateway"](https://aws.amazon.com/blogs/machine-learning/secure-ai-agents-with-policy-and-lambda-interceptors-in-amazon-bedrock-agentcore-gateway/), 1 Jun 2026.
 - Google Search Central, [Spam policies](https://developers.google.com/search/docs/essentials/spam-policies) and ["AI features and your website"](https://developers.google.com/search/docs/appearance/ai-features).
