@@ -1,7 +1,5 @@
 # Coding agent memory: system logs compared with agent-written notes
 
-Code, design docs and the full write-up: [github.com/Sakethv7/goal-contract-experiment](https://github.com/Sakethv7/goal-contract-experiment).
-
 ## The result
 
 A coding agent is an AI tool that edits code on its own. Here it is Anthropic's Claude Code, running the Claude Haiku model. It forgets the task when its chat history is cut. A memory file brings the task back. I wanted to know which kind of memory keeps the agent on track as the owner keeps changing the goal.
@@ -16,6 +14,8 @@ In the final test, the owner gave the agent 1, 3 or 6 decisions over several ses
 | A goal tree with live checks, plus the same log | 1.00 | 1.00 | 1.00 |
 
 Each value is the share of changed rules in the right state at the end. At each level, the run with no memory was repeated 3 times and each other memory type 8 times. That makes 81 valid runs, and the batch cost $7.38.
+
+Code, design docs and the full write-up: [github.com/Sakethv7/goal-contract-experiment](https://github.com/Sakethv7/goal-contract-experiment).
 
 ![Decision score by number of decisions, one line per memory type](goal-contract/sweep.svg)
 
