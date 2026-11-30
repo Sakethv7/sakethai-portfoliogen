@@ -1,3 +1,5 @@
+# RAG retrieval: reranking and what published results show
+
 A common RAG pipeline has three steps. It retrieves passages (chunks) from a document store, passes them to a model, and returns the model's answer. When answers come back only partly right, teams usually fix the content first. They rewrite the article, split it differently, or add the missing page.
 
 That work helps, but it has a limit. The model gets whatever passages rank highest, and nothing checks that order. This note is about a step that checks it, called **reranking**. It also covers what published results say about reranking, including results against it.
@@ -14,7 +16,9 @@ Similarity measures how close two vectors (lists of numbers that stand for text)
 
 I looked for engineering write-ups from teams that run reranking at scale. This is what each one reports.
 
-**Anthropic**, the company that makes Claude, tested reranking in its [Contextual Retrieval](https://www.anthropic.com/engineering/contextual-retrieval) work. They retrieved the top 150 chunks, reranked them, and kept the top 20. Contextual embeddings plus contextual BM25 cut the top-20 retrieval failure rate by 49%. Adding reranking on top took the cut to 67%, from 5.7% to 1.9%. That figure is the combined result, so reranking is not the only cause. Step by step, the failure rate went from 5.7% to 3.7% with contextual embeddings, to 2.9% with contextual BM25, and to 1.9% with reranking. So reranking removed 1.0 point at the end. That is more than the keyword step (0.8) and less than the first step (2.0). They also note that reranking adds latency, and that reranking more chunks is a trade between quality and cost.
+**Anthropic**, the company that makes Claude, tested reranking in its [Contextual Retrieval](https://www.anthropic.com/engineering/contextual-retrieval) work. They retrieved the top 150 chunks, reranked them, and kept the top 20. Contextual embeddings plus contextual BM25 cut the top-20 retrieval failure rate by 49%. Adding reranking on top took the cut to 67%, from 5.7% to 1.9%. That figure is the combined result, so reranking is not the only cause.
+
+Step by step, the failure rate went from 5.7% to 3.7% with contextual embeddings, to 2.9% with contextual BM25, and to 1.9% with reranking. So reranking removed 1.0 point at the end. That is more than the keyword step (0.8) and less than the first step (2.0). They also note that reranking adds latency, and that reranking more chunks is a trade between quality and cost.
 
 **Databricks**, a data and AI platform company, built reranking into its vector search product and wrote about it in [Reranking in Databricks AI Search](https://www.databricks.com/blog/reranking-mosaic-ai-vector-search-faster-smarter-retrieval-rag-agents). They report an average 15 point gain in recall@10 on enterprise benchmarks, from 74% to 89%, by reranking 50 candidates. This is a vendor measuring its own feature, so read it as a strong signal, not an audit. Its [retrieval quality guide](https://docs.databricks.com/aws/en/vector-search/vector-search-retrieval-quality) says where it fits: RAG agents, where model generation dominates latency, and quality-first applications. It says it is a poor fit for high query rates or search boxes that need answers in under 100 ms.
 
@@ -22,7 +26,9 @@ I looked for engineering write-ups from teams that run reranking at scale. This 
 
 **Voyage AI**, a company that sells embedding and reranking models, makes a similar argument in [The Case Against LLMs as Rerankers](https://blog.voyageai.com/2025/10/22/the-case-against-llms-as-rerankers/). Across 13 datasets, their purpose-built reranker beat GPT-5, Gemini 2.5 Pro and Qwen 3 32B by roughly 13 to 15% on NDCG@10. They report it as 25 to 60 times cheaper and much faster. With a strong first-stage retriever, one general LLM made ranking slightly worse. This is a reranker vendor, so the same caveat applies.
 
-Two other companies do not mention reranking at all. Notion's write-up on its [vector search infrastructure](https://www.notion.com/blog/two-years-of-vector-search-at-notion) does not mention reranking. Uber's [Enhanced Agentic-RAG](https://www.uber.com/us/en/blog/enhanced-agentic-rag/) post does not use the word either. Uber does add a post-processing agent that de-duplicates retrieved chunks and orders them by position in the source document. Together with other changes, it reports a 27% relative gain in acceptable answers and a 60% relative drop in incorrect advice. It measured both on a curated golden set with an LLM judge. That supports work on the step between retrieval and generation. It is not evidence for reranking itself.
+Two other companies do not mention reranking at all. Notion's write-up on its [vector search infrastructure](https://www.notion.com/blog/two-years-of-vector-search-at-notion) does not mention reranking. Uber's [Enhanced Agentic-RAG](https://www.uber.com/us/en/blog/enhanced-agentic-rag/) post does not use the word either. Uber does add a post-processing agent that de-duplicates retrieved chunks and orders them by position in the source document.
+
+Together with other changes, it reports a 27% relative gain in acceptable answers and a 60% relative drop in incorrect advice. It measured both on a curated golden set with an LLM judge. That supports work on the step between retrieval and generation. It is not evidence for reranking itself.
 
 ## What this changes about the plan
 

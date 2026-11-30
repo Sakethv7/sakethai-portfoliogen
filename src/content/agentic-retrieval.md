@@ -1,3 +1,5 @@
+# RAG retrieval: agentic search compared with one-shot retrieval
+
 A classic RAG system searches once, before the model starts. It turns the question into a vector (a list of numbers that stands for its meaning), finds the closest few passages in an index, and gives them to the model. The model gets only those passages. If the right passage ranked sixth and the system kept five, the model answers without it.
 
 Agentic retrieval changes the order. The model gets tools, such as keyword search, a file reader, a link follower or a SQL query. It decides what to look for, reads what it finds, and decides again. The model runs the search in a loop, instead of getting one fixed result.

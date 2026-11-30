@@ -2,7 +2,9 @@
 
 > Internal system names, team names, metric definitions, and data are left out on purpose. Everything here is described in general terms.
 
-> **In one paragraph.** A large company runs an AI assistant that answers employee questions from its internal articles. About 140,000 employees can use it. It is a RAG system: it searches the articles first, then writes an answer from what it found. I built the data and evaluation work around it. I connect what users asked, what the assistant did, and what happened next, such as a support case or a chat with a live agent. So when an answer is bad, I can show which step failed: the search, the topic label, missing content, the routing, or the handoff to a person. Fixes guided by this analysis raised response and containment rates by 10 percentage points. Correcting the topic labels raised three resolution measures by 3 to 5% each.
+A large company runs an AI assistant that answers employee questions from its internal articles. About 140,000 employees can use it. It is a RAG system: it searches the articles first, then writes an answer from what it found. I built the data and evaluation work around it.
+
+I connect what users asked, what the assistant did, and what happened next, such as a support case or a chat with a live agent. So when an answer is bad, I can show which step failed: the search, the topic label, missing content, the routing, or the handoff to a person. Fixes guided by this analysis raised response and containment rates by 10 percentage points. Correcting the topic labels raised three resolution measures by 3 to 5% each.
 
 ## System flow
 
@@ -82,7 +84,9 @@ A relational database fits best when entities need frequent joins and transactio
 
 For the DynamoDB write audit, I kept the application timestamps apart from the database operations: `PutItem` for the first record and `UpdateItem` for a later save or status change. So nobody could present a request timestamp as proof of when the database saved the record. An audit that holds up needs the matching API event time, plus the retries, failures and throttling.
 
-For reporting, I treated a full Scan as a limited batch job, not as a free query. A full Scan can read a large table before any filter reduces it. The safer design is an incremental watermark. The job reads the last successful timestamp, pulls newer rows, checks and appends them, and moves the watermark forward only after a successful run. Splitting the work, limiting parallel workers, retrying with backoff and watching read throttling can reduce the load. They do not make an unlimited Scan cheap. I aimed for a predictable refresh cost and fresh dashboards, not for the most parallel workers.
+For reporting, I treated a full Scan as a limited batch job, not as a free query. A full Scan can read a large table before any filter reduces it. The safer design is an incremental watermark. The job reads the last successful timestamp, pulls newer rows, checks and appends them, and moves the watermark forward only after a successful run.
+
+Splitting the work, limiting parallel workers, retrying with backoff and watching read throttling can reduce the load. They do not make an unlimited Scan cheap. I aimed for a predictable refresh cost and fresh dashboards, not for the most parallel workers.
 
 ### 7. Access, safety, and per-organization views
 

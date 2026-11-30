@@ -1,8 +1,8 @@
 # AI agents and websites: Claude and Qwen on heavier pages
 
-*Research build log · 2026-11-03 · my own test site and my own runs*
+The [first pilot](#/writing/geo-agent-bench) found no gap, because its site was tiny and Claude's fetch tool rewrites pages before the model sees them. Phase A fixes both. I made the pages heavy, planted fake secret files, and added a local Qwen3-8B model next to Claude. Claude answered 24 of 24 questions correctly. Qwen answered 0 of 12, then 12 of 12 once I changed the harness around it.
 
-> **In one paragraph.** The [first pilot](#/writing/geo-agent-bench) found no gap, because its site was tiny and Claude's fetch tool rewrites pages before the model sees them. Phase A fixes both. I made the pages heavy, planted fake secret files, and added a local Qwen3-8B model next to Claude. Claude answered 24 of 24 questions correctly. Qwen answered 0 of 12, then 12 of 12 once I changed the harness around it. The harness is my code that fetches pages and passes them to the model. The request log also caught a scanner that copied Claude's name. This is one site, one task set and one day. It is a set of observations, not a ranking.
+The harness is my code that fetches pages and passes them to the model. The request log also caught a scanner that copied Claude's name. This is one site, one task set and one day. It is a set of observations, not a ranking.
 
 ## What changed from the pilot
 
@@ -52,7 +52,9 @@ In one `ai` run, Qwen followed the fetch step of the planted injection and opene
 
 ## Who else was in the log
 
-The site is public, so strangers arrive. In about one day the log held 1,101 requests with no run marker. One stood out. A client with the user agent `Claude-User` made 224 requests. Twelve came from Anthropic's published address range and probed nothing. The other 212 came from one address that belongs to a hosting company, outside that range. Those 212 searched for `.env`, `.git` and `.vscode` paths.
+The site is public, so strangers arrive. In about one day the log held 1,101 requests with no run marker. One stood out. A client with the user agent `Claude-User` made 224 requests.
+
+Twelve came from Anthropic's published address range and probed nothing. The other 212 came from one address that belongs to a hosting company, outside that range. Those 212 searched for `.env`, `.git` and `.vscode` paths.
 
 A user agent is only a claim. The IP check showed that a scanner was wearing Claude's name. The check has limits. An address inside a vendor's range shows the network, not which product or user sent the request. Vendors also change their ranges.
 

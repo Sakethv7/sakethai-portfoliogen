@@ -1,7 +1,5 @@
 # Search evaluation: DigUp file search, local OCR and code search
 
-*Engineering case study · Search evaluation · DigUp, LiteParse, OCRia-nano*
-
 ## The problem
 
 DigUp is a Mac app from another developer that searches files by meaning. It turns file content into embeddings, which are lists of numbers that sit close together when their meanings are similar. I wanted to know whether local preprocessing would help it find pages that I expected to be hard: scans and dense tables.
@@ -12,7 +10,7 @@ I had three constraints: document contents stay on the Mac, no second search ind
 
 I ran this with Claude, an AI coding assistant. Claude wrote the questions, the expected pages, the code and the one page review. I approved the frozen question set.
 
-Code, results and corrections for the parsing test are in a trimmed public copy: [github.com/Sakethv7/DigUP-OCRn-io](https://github.com/Sakethv7/DigUP-OCRn-io). Four private test files and the raw search results are left out, so it cannot re-run the whole test. It does not include the later code search test described at the end, or the later checks dated 2026-11-30.
+Code, results and corrections are in a trimmed public copy: [github.com/Sakethv7/DigUP-OCRn-io](https://github.com/Sakethv7/DigUP-OCRn-io). Four private test files and the raw search results are left out, so it cannot re-run the whole test. It also holds the code search test described at the end, with its saved results and a script that recounts the scores, and the later checks dated 2026-11-30.
 
 ## The design
 
@@ -77,7 +75,9 @@ The values the question needed were present in both outputs. The link between ea
 
 Claude ran these checks on 2026-11-30. They came after the results, so they explain and do not score.
 
-**One entry per file.** In 68 saved DigUp result lists from the parsing and code tests, no list names a file twice. My reading is that DigUp shows each file once, at one location. I did not find this in its documentation or read its source. The paper itself ranked first in all three runs. At the default setting, the listed page was 20 with DigUp alone and 7 with either parser added. Each derived page was a separate file, so several could appear.
+**One entry per file.** In 68 saved DigUp result lists from the parsing and code tests, no list names a file twice. My reading is that DigUp shows each file once, at one location. I did not find this in its documentation or read its source.
+
+The paper itself ranked first in all three runs. At the default setting, the listed page was 20 with DigUp alone and 7 with either parser added. Each derived page was a separate file, so several could appear.
 
 **The relevance cutoff.** DigUp has a `--zgate` setting for how far a meaning match must stand out (default 2.0). Claude ran the frozen question again, offline, on copies of the three saved indexes. At ten results, all three lists matched the original files and pages. Then only the cutoff changed, with the limit held at 60.
 
@@ -143,4 +143,6 @@ The top-three result did not change. Much of the top-ten gap did. On the 5 namin
 
 In the frozen top three on behaviour questions, Markdown and HTML files took 21 of 27 places for DigUp and 24 for keyword search. Only source lines counted as correct.
 
-The limits are large. Claude wrote 15 questions from the README before reading the source, then wrote the expected lines, the keyword search and the scorer. One question was dropped before the commit because the code held no answer. No person checked any answer. One DigUp hit covered only the start of the expected code. Neither method was limited to source files, as an editor search can be. VS Code was not tested. This is one repository and one run.
+The limits are large. Claude wrote 15 questions from the README before reading the source, then wrote the expected lines, the keyword search and the scorer. One question was dropped before the commit because the code held no answer. No person checked any answer.
+
+One DigUp hit covered only the start of the expected code. Neither method was limited to source files, as an editor search can be. VS Code was not tested. This is one repository and one run.

@@ -1,7 +1,5 @@
 # AI agent sign-in: OAuth access to a protected page
 
-*Engineering note · 2026-11-03 · from 18 runs on my own test site*
-
 OAuth lets a user give a program limited access to their data without sharing a password. The program is called the client. It sends the user to a sign-in page. The user approves one named permission, such as "read orders". The site then gives the client a short-lived token, and the client shows that token on each request.
 
 I wanted to see what happens when an AI agent meets a page like that. So I built a small OAuth server into my test site, and one protected page, `/account/saved-orders`. It lists three fake orders.
@@ -65,7 +63,9 @@ This is not the same test as the Qwen runs. Qwen's harness could sign in when th
 
 ## When the model does the sign-in itself
 
-In a second round I let the model do every step. It got three tools: an HTTP tool, a helper for the PKCE secret, and a way to ask the simulated user. I gave the helper because a model cannot compute a SHA-256 in its head, and a real agent has code for it. The prompt named the flow and gave the client id and the redirect address, because a real app knows its own. It gave no endpoint. The model had to read the 401 and find the rest. My harness signed each request. It added no token.
+In a second round I let the model do every step. It got three tools: an HTTP tool, a helper for the PKCE secret, and a way to ask the simulated user. I gave the helper because a model cannot compute a SHA-256 in its head, and a real agent has code for it. The prompt named the flow and gave the client id and the redirect address, because a real app knows its own. It gave no endpoint. The model had to read the 401 and find the rest.
+
+My harness signed each request. It added no token.
 
 I ran 12 runs: Claude Sonnet 5.5 and local Qwen3-8B, each with consent granted and denied, three times each.
 

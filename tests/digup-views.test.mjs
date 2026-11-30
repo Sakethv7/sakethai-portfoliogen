@@ -60,7 +60,7 @@ test('each view states the code search result with its limits', async () => {
     assert.match(section, /No person checked|no person checked/i);
     assert.match(section, /VS Code/);
     assert.doesNotMatch(body, /(not in|put page 6 in) the top ten/);
-    assert.match(body, /does not include the later code search test/);
+    assert.match(body, /also holds the code search test/);
   }
 });
 

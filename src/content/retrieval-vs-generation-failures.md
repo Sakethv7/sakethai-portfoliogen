@@ -1,3 +1,5 @@
+# RAG evaluation: scoring retrieval and answers separately
+
 A RAG system answers a question in two steps. First it searches a document store and retrieves the passages that look relevant. Then a model writes an answer from those passages. When the answer is wrong, teams usually grade only the final answer and combine everything into one score.
 
 One score cannot show **which** step failed. The search can miss the right passage, or the model can misuse a passage it got. The fixes for these two problems are very different. So I score the two steps separately.

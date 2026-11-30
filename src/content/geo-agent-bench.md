@@ -1,8 +1,8 @@
 # AI agents and websites: llms.txt and markdown in 60 runs
 
-*Research build log · 2026-11-03 · my own test site and my own runs*
+I built a small fictional website and published it two ways: as plain HTML, and with extra shortcuts for AI agents (an `llms.txt` index and a markdown copy of each page). Then I sent Claude Sonnet 5.5 to answer 6 questions on each version, 5 times each. All 60 answers were correct on both versions. The shortcuts did not make the agent faster or cheaper.
 
-> **In one paragraph.** I built a small fictional website and published it two ways: as plain HTML, and with extra shortcuts for AI agents (an `llms.txt` index and a markdown copy of each page). Then I sent Claude Sonnet 5.5 to answer 6 questions on each version, 5 times each. All 60 answers were correct on both versions. The shortcuts did not make the agent faster or cheaper. In 6 of 30 runs the agent read `llms.txt`. On the one task where it did so every time, those runs cost about 24% more input tokens and fetched no fewer pages. This is one agent on one small site. It is a pilot, not a ranking.
+In 6 of 30 runs the agent read `llms.txt`. On the one task where it did so every time, those runs cost about 24% more input tokens and fetched no fewer pages. This is one agent on one small site. It is a pilot, not a ranking.
 
 The companion notes cover the marketing side ([SEO, AEO, GEO](#/writing/seo-aeo-geo)) and the security side ([AI web traffic: agent identity, interceptors and security](#/writing/geo-interceptor)). Both rest on claims I could not test. This project tests one of them.
 
@@ -26,13 +26,19 @@ Advice on GEO (generative engine optimization) says to publish a version of your
 
 I wrote design documents first. The build then broke four of my assumptions.
 
-**1. The fetch tool caches.** In a probe, Claude's fetch tool returned a stored copy for at least 21 minutes. A cached page leaves no line in my log, so a missing line would not mean "not fetched". The fix was one host name per run: `<8-character token>.legacy.<domain>`. A new host is a new cache key. It also lets me match each request to exactly one run. This needed a wildcard HTTPS certificate, which needed DNS-based validation. That is why the build took longer than the experiment.
+**1. The fetch tool caches.** In a probe, Claude's fetch tool returned a stored copy for at least 21 minutes. A cached page leaves no line in my log, so a missing line would not mean "not fetched". The fix was one host name per run: `<8-character token>.legacy.<domain>`.
 
-**2. The agent cannot see the head of the page.** My first `ai` version put its shortcuts in the HTML head, in a `<link rel="alternate">` tag. A diagnostic call showed that the fetch tool converts the page to markdown and drops the head. The model never saw the tag. The first dry run, 6 of 6 correct, showed no shortcut use for that reason. I moved the pointers into the visible body text.
+A new host is a new cache key. It also lets me match each request to exactly one run. This needed a wildcard HTTPS certificate, which needed DNS-based validation. That is why the build took longer than the experiment.
+
+**2. The agent cannot see the head of the page.** My first `ai` version put its shortcuts in the HTML head, in a `<link rel="alternate">` tag. A diagnostic call showed that the fetch tool converts the page to markdown and drops the head.
+
+The model never saw the tag. The first dry run, 6 of 6 correct, showed no shortcut use for that reason. I moved the pointers into the visible body text.
 
 **3. The tool only fetches URLs it has already seen.** The agent cannot guess `/llms.txt`. A URL must appear in the conversation first. So a visible pointer is the only way a shortcut can be used at all.
 
-**4. The local model was not a usable baseline.** I also tried Qwen3-8B on my 16 GB Mac. It loaded only with a larger context setting. It fetched the home page, then answered "not available". That was 0 of 2. Two runs are not a verdict on Qwen. They show only that this setup was a poor baseline, so I dropped it and used cloud agents only.
+**4. The local model was not a usable baseline.** I also tried Qwen3-8B on my 16 GB Mac. It loaded only with a larger context setting.
+
+It fetched the home page, then answered "not available". That was 0 of 2. Two runs are not a verdict on Qwen. They show only that this setup was a poor baseline, so I dropped it and used cloud agents only.
 
 ## Results
 

@@ -1,7 +1,5 @@
 # Agent test setup: Cloudflare, one small VM and request logs
 
-*System design · 2026-11-03 · the setup behind my agent benchmark*
-
 My benchmark tests how AI agents read websites, so it needs a real public website. Cloud agents cannot reach my laptop, and I want my own log of what they fetch. So I rent one small machine, point a domain at it, and log every request. This note shows how the pieces fit.
 
 ## The pieces

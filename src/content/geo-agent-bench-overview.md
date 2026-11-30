@@ -1,8 +1,12 @@
 # AI agents and websites: benchmark overview
 
-*Project overview · 2026-11-04 · my own test sites, my own runs · [code](https://github.com/Sakethv7/geo-agent-bench)*
+More people now ask AI tools, not search engines, to find and compare businesses. GEO (generative engine optimization) is the advice on how to get a website read and cited by those tools. Much of that advice is untested. So I built test websites and a request log to watch what AI agents actually do on a site.
 
-> **In one paragraph.** More people now ask AI tools, not search engines, to find and compare businesses. GEO (generative engine optimization) is the advice on how to get a website read and cited by those tools. Much of that advice is untested. So I built test websites and a request log to watch what AI agents actually do on a site. I compare three kinds of site: legacy HTML built for people, agent-readable sites with `llms.txt` and markdown copies (a plain-text index and plain-text versions of each page), and agent-native interfaces built from MCP tools or identity-aware responses. I measure whether agents find the answer, follow hidden instructions, take more data than they need, handle a sign-in (OAuth), and prove who they are. Qwen and Claude ran as agents in my setup. Anthropic and OpenAI crawlers showed up in the public logs. OpenAI's hosted search was a separate probe. This is an experiment setup, and it is not yet a general benchmark of GEO effectiveness. Most results come from one run per test, so they show which way an effect points, not how large it is.
+I compare three kinds of site: legacy HTML built for people, agent-readable sites with `llms.txt` and markdown copies (a plain-text index and plain-text versions of each page), and agent-native interfaces built from MCP tools or identity-aware responses. I measure whether agents find the answer, follow hidden instructions, take more data than they need, handle a sign-in (OAuth), and prove who they are. Qwen and Claude ran as agents in my setup. Anthropic and OpenAI crawlers showed up in the public logs.
+
+OpenAI's hosted search was a separate probe. This is an experiment setup, and it is not yet a general benchmark of GEO effectiveness. Most results come from one run per test, so they show which way an effect points, not how large it is.
+
+The code and result tables are in the [public repository](https://github.com/Sakethv7/geo-agent-bench).
 
 ## Why I built it
 

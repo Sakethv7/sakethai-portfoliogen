@@ -1,12 +1,10 @@
 # Search evaluation: DigUp file search, local OCR and code search
 
-*Research note · Search evaluation · DigUp, LiteParse, OCRia-nano*
-
 DigUp is a Mac app from another developer. It finds files by meaning instead of by file name. I tested it with ten questions about ten files: papers, scans, diagrams and notes. For nine, the right page or file was in its top three results. That included two scanned files. I made them from clean pages and added only light damage, so they are synthetic and easy scans.
 
 One question missed. It asked about a results table on one page of a research paper. DigUp put that paper first but pointed to a different page. To fix this, I tried turning the paper into plain text with a text reader and giving DigUp that text too. With either of two readers, Tesseract or OCRia-nano, the right page still did not appear in the results at DigUp's normal settings. The other nine ranks did not change.
 
-Code, results and corrections for this first test are in a trimmed public copy: [github.com/Sakethv7/DigUP-OCRn-io](https://github.com/Sakethv7/DigUP-OCRn-io). Four private test files and the raw search results are left out, so it cannot re-run the whole test. It does not include the later code search test described at the end, or the later checks dated 2026-11-30.
+Code, results and corrections are in a trimmed public copy: [github.com/Sakethv7/DigUP-OCRn-io](https://github.com/Sakethv7/DigUP-OCRn-io). Four private test files and the raw search results are left out, so it cannot re-run the whole test. It also holds the code search test described at the end, with its saved results and a script that recounts the scores, and the later checks dated 2026-11-30.
 
 ## The tools
 
@@ -21,7 +19,9 @@ In this note, a "text reader" means LiteParse running with Tesseract or with OCR
 
 Claude checked this on 2026-11-30, after the results. These checks help explain the miss. They do not change any score.
 
-**One result for each file.** In the saved DigUp results of these tests, no list names the same file twice. So I think DigUp shows each file once, with one page. I did not find this in its documentation. DigUp ranked the paper first, and the page it showed was not page 6. With no text reader, it showed page 20. With either reader, it showed page 7 for the original paper.
+**One result for each file.** In the saved DigUp results of these tests, no list names the same file twice. So I think DigUp shows each file once, with one page. I did not find this in its documentation.
+
+DigUp ranked the paper first, and the page it showed was not page 6. With no text reader, it showed page 20. With either reader, it showed page 7 for the original paper.
 
 **A hidden cutoff.** DigUp drops results that do not stand out enough. Claude ran the same question again with that cutoff almost switched off. In the runs with a text reader, the text file for page 6 then appeared, at 12th place with Tesseract and 11th with OCRia-nano. So the cutoff had hidden it. It was still below the top ten, and the test needed the top three. Without a text reader, page 6 still did not appear.
 
@@ -59,6 +59,10 @@ The main count used nine questions about what the code does, such as where it ch
 - Before the run, I approved a rule: a lead of 3 or more questions counts as a win. So under that rule, DigUp helped.
 - This is the smallest gap that wins. It is too small to be statistical proof.
 
-**A later check found an unfair part.** Claude checked this on 2026-11-30. DigUp's lists showed each file once. The keyword search could fill its list with many pieces of one file. Claude scored the keyword search again with one piece per file. In the top three, it still scored on none of the nine. In the top ten, it rose from 1 to 4 questions. DigUp scored on 7 in the top ten. This check came after the results, so it does not change the rule's verdict.
+**A later check found an unfair part.** Claude checked this on 2026-11-30. DigUp's lists showed each file once. The keyword search could fill its list with many pieces of one file.
+
+Claude scored the keyword search again with one piece per file. In the top three, it still scored on none of the nine. In the top ten, it rose from 1 to 4 questions. DigUp scored on 7 in the top ten. This check came after the results, so it does not change the rule's verdict.
+
+The public copy cannot repeat this later check, because it needs a saved search index that is not in it.
 
 Other limits remain. Claude wrote the questions, the expected answers, the keyword search and the scoring code. No person checked the answers. Written documents filled most of the top three places for both searches, and only code counted as correct. A person using VS Code, a common code editor, can limit a search to code files, and this keyword search could not. So this test does not show that DigUp beats VS Code search or helps my daily work.
