@@ -52,7 +52,7 @@ Stage 2 used a 58-minute system-design mock interview. It takes the chunked path
 
 **The smaller chunk model did not help.** It was not faster in total, and its note dropped 44 evidence items. Ollama logged "model predicted to exceed available memory, evicting" at each switch between the 4B and 8B model. The two do not fit in GPU memory together, so every switch reloads one. The GPU section below explains why.
 
-**The benchmark also found a bug in my app.** The first `qwen3:8b` run on the long recording failed. One chunk call took longer than Lekhni's fixed 120-second limit, and the whole 20-minute note was lost. The fix is to stream the answer, stop a call only on silence, size each limit from the work, and skip a failed chunk with a note. The design is in [Local LLMs: timeouts for slow model calls](#/writing/model-call-timeouts).
+**The benchmark also found a bug in my app.** One slow call passed a fixed time limit and the whole note was lost, as [the timeouts note](#/writing/model-call-timeouts) explains.
 
 ## Model memory: weights and KV cache
 

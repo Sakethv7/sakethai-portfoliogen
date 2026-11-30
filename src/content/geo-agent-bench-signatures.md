@@ -101,5 +101,3 @@ The 612 include my own Claude runs. My own bot name has no published range, so o
 - A gate for names that I do not own. I cannot sign for them.
 - Whether Claude's own fetch tool or any vendor tool sends signatures. None appeared.
 - More than one other implementation, and any implementation of the newest draft.
-
-*Related: [Agentic OAuth](#/writing/geo-agent-bench-oauth) · [Real crawlers on the plain and the AI site](#/writing/geo-agent-bench-crawlers) · [How I set up the test website](#/writing/geo-agent-bench-setup)*

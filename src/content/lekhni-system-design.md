@@ -98,7 +98,7 @@ A YouTube talk might become a system-design note. Long transcripts are split int
 
 ## One decision I tested: Ollama or MLX
 
-My runtime is Ollama with a Qwen3 8B model. I benchmarked MLX, Apple's own framework, against it in four rounds. MLX writes faster per token, but it dropped a deadline from a test note and lost evidence on long recordings. I stayed on Ollama. The numbers and the reasons are in [Local LLMs: Ollama and MLX benchmark on one Mac](#/writing/ollama-vs-mlx-benchmark).
+I tested Apple's MLX framework against my Ollama setup and stayed on Ollama. The [runtime benchmark](#/writing/ollama-vs-mlx-benchmark) has the numbers and the reasons.
 
 ## Decisions and what each cost
 

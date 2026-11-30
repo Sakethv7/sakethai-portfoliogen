@@ -76,9 +76,7 @@ This design affects both correctness and cost. In DynamoDB, a Scan reads every i
 
 ### 5. Operational storage and analytics storage
 
-The operational records are events. The question, the response, the retrieval, the routing and later support details can arrive at different times with different fields. DynamoDB, a NoSQL database, stores that changing interaction data. It is not where the cross-source joins happen. The pipeline moves cleaned records into an analysis layer. There, joins across sources, report measures and KPI definitions are written down and reviewed.
-
-A relational database fits best when entities need frequent joins and transactions across several records. A NoSQL store fits when most reads and writes go by key and records change on their own. Choosing NoSQL does not remove the relational work. It moves that work into data modeling and code. For this system, that meant keeping identifiers and event times, checking the source schema, and joining records only when the evidence supports the link. The note [Data engineering: data modeling with a NoSQL database](#/writing/nosql-does-not-remove-data-modeling) explains this in general terms.
+DynamoDB, a NoSQL database, stores the interaction events, whose fields arrive at different times. The pipeline moves cleaned records into an analysis layer, where cross-source joins, report measures and KPI definitions are written down and reviewed. I kept identifiers and event times, checked source schemas and joined records only where the evidence supported the link, as the [data modeling note](#/writing/nosql-does-not-remove-data-modeling) explains.
 
 ### 6. Auditing writes, extraction and monitoring
 

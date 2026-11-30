@@ -75,5 +75,3 @@ A user agent is only a claim. The IP check showed that a scanner was wearing Cla
 ## What comes next
 
 Phase B tests tools instead of pages, and Phase C tests identity and permission. Both are done. The results are in [Phase B and C](#/writing/geo-agent-bench-phase-b-c).
-
-*Related: [AI agents and websites: llms.txt and markdown in 60 runs](#/writing/geo-agent-bench) · [AI web traffic: agent identity, interceptors and security](#/writing/geo-interceptor)*

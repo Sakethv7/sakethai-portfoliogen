@@ -11,7 +11,7 @@ I compared sentences across the notes by their shared words. For the DigUp note,
 
 ## Proposed steps
 
-Do them in this order. Each step is separate, so you can approve some and skip others.
+**Status, 2026-11-30:** you approved all changes. Steps 1 to 7, 11 and 12 are applied. Steps 8 to 10 are "Keep", so nothing changed for them. In step 3, finding 7 already held the host token advice.
 
 | # | Where | What repeats | Action | Steps | Risk |
 | --- | --- | --- | --- | --- | --- |

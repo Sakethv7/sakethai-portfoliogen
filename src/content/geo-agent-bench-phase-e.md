@@ -89,5 +89,3 @@ Use absolute links. A fetch tool that follows only seen URLs cannot use a relati
 ## What I took from it
 
 The bigger site made it possible to see a difference between the versions. Serving markdown to a verified agent cut the bytes and the tokens for Claude, once the links were right. The follow-up suggests that most of the token saving does not need markdown. Cleaner HTML did almost as well with this tool. The failure in the first set of runs came from one detail: how the fetch tool treats a link.
-
-*Related: [The first pilot](#/writing/geo-agent-bench) · [Signed requests](#/writing/geo-agent-bench-signatures) · [AI web traffic: agent identity, interceptors and security](#/writing/geo-interceptor) · [Phase B and C results](#/writing/geo-agent-bench-phase-b-c)*

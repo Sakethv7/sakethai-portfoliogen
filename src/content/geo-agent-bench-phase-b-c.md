@@ -41,11 +41,10 @@ Two runs that were empty before answered on their own this time, so the random s
 
 ## Phase C: who is calling, and what may it read
 
-Phase C tested two checks on one protected page, with my local Qwen agent in 18 runs. Two other notes cover it in full, so this is the short version.
+Phase C tested two checks on one protected page, with my local Qwen agent in 18 runs.
 
-- **Signatures.** Web Bot Auth is a draft standard where an agent signs each request and the site checks the signature against a public key. The site recorded the right verdict in every run: valid for the signed agent, unknown key for the spoofer, and no signature for the unsigned agent. It recorded and did not block. Details are in [Signed requests](#/writing/geo-agent-bench-signatures).
-- **Sign-in.** The page needed an OAuth token, and my harness ran the sign-in when a simulated user allowed it. With consent, all 9 runs read the page. With consent denied, no run made up an order number. Details are in [Agentic OAuth](#/writing/geo-agent-bench-oauth).
-- **Identity and permission are separate checks.** The spoofed and unsigned agents read the page as well as the signed one, because each held a valid token. A signature says who the agent is. A token says what it may read.
+- **Signatures.** The site gave the right verdict in every run and blocked nothing. See [signed requests](#/writing/geo-agent-bench-signatures).
+- **Sign-in.** With consent, all 9 runs read the page. Without it, no run made up an order number. See [agent sign-in](#/writing/geo-agent-bench-oauth).
 
 ## What I decided, and what I gave up
 
@@ -61,5 +60,3 @@ Phase C tested two checks on one protected page, with my local Qwen agent in 18 
 - The Phase C runs used an older form of the Web Bot Auth header. I later read the newer drafts and changed the code to match. I re-checked the three signing modes by hand on the live site and they gave the same verdicts. I did not rerun the 18 runs. Both drafts I read are replaced by a newer working-group draft that I did not read.
 - Claude's own fetch tool was not in the sign-in test. It cannot sign requests or hold my token. No signed request from a real vendor tool appeared in the log.
 - Qwen's numbers describe one model file, one quantization and my harness.
-
-*Related: [AI agents and websites: llms.txt and markdown in 60 runs](#/writing/geo-agent-bench) · [Phase A](#/writing/geo-agent-bench-phase-a) · [AI web traffic: agent identity, interceptors and security](#/writing/geo-interceptor)*
