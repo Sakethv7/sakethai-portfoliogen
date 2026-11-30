@@ -51,7 +51,7 @@ Prompt changes, model changes, and index changes can all quietly make answers wo
 
 For investigating individual failures, I deployed Arize Phoenix, an open-source tool that records and displays each request's steps, to trace hallucinations, latency spikes, and retrieval degradation.
 
-### 3. Lineage-aware joins, not assumed joins
+### 3. Row-level joins with recorded match strength
 
 This is the part that answered "why". I joined traces, DynamoDB interaction records, API payloads, and ServiceNow workflow tables at the row level. A DynamoDB identifier is not automatically a relational foreign key, so the pipeline preserved source grain, identifiers, timestamps, and match strength rather than silently treating a shared field as proof of causality.
 
@@ -72,13 +72,13 @@ DynamoDB interaction events + API payloads + support-intake events
 
 This design affects both correctness and cost. In DynamoDB, a Scan reads every item and pays for each read, even for rows a later filter throws away. So I set explicit limits for scan concurrency, page size, retry backoff, throttling and refresh freshness. A reporting copy, or an incremental watermark that reads only new rows, is safer than running more scans in parallel. At the metric layer, each number has a defined grain (what one row stands for) and a source path. So a business stakeholder can question a KPI and still see the evidence behind it.
 
-### 5. Storage follows the access pattern
+### 5. Operational storage and analytics storage
 
 The operational records are events. The question, the response, the retrieval, the routing and later support details can arrive at different times with different fields. DynamoDB, a NoSQL database, stores that changing interaction data. It is not where the cross-source joins happen. The pipeline moves cleaned records into an analysis layer. There, joins across sources, report measures and KPI definitions are written down and reviewed.
 
-A relational database fits best when entities need frequent joins and transactions across several records. A NoSQL store fits when most reads and writes go by key and records change on their own. Choosing NoSQL does not remove the relational work. It moves that work into data modeling and code. For this system, that meant keeping identifiers and event times, checking the source schema, and joining records only when the evidence supports the link. The note [Why a NoSQL database still needs a data model](#/writing/nosql-does-not-remove-data-modeling) explains this in general terms.
+A relational database fits best when entities need frequent joins and transactions across several records. A NoSQL store fits when most reads and writes go by key and records change on their own. Choosing NoSQL does not remove the relational work. It moves that work into data modeling and code. For this system, that meant keeping identifiers and event times, checking the source schema, and joining records only when the evidence supports the link. The note [Data engineering: data modeling with a NoSQL database](#/writing/nosql-does-not-remove-data-modeling) explains this in general terms.
 
-### 6. Write path, extraction path, and monitoring are different concerns
+### 6. Auditing writes, extraction and monitoring
 
 For the DynamoDB write audit, I kept the application timestamps apart from the database operations: `PutItem` for the first record and `UpdateItem` for a later save or status change. So nobody could present a request timestamp as proof of when the database saved the record. An audit that holds up needs the matching API event time, plus the retries, failures and throttling.
 
@@ -98,7 +98,7 @@ One flag drove both the reporting view and the assistant's behavior. So a KPI fo
 
 ## Results
 
-These are results I can share. Each came from work I did with other teams, and I describe each in general terms.
+These are results I can share. Each came from work I did with other teams, and I describe each in general terms. I do not give the baselines or time windows here, and I give no figure for how often the judge agrees with people.
 
 **Missing content.** I scored a sample of one day's answers for relevance, correctness, and hallucination, using the judge pipeline and Arize Phoenix. Splitting the scores by question topic showed gaps in the FAQ coverage for a few HR, payroll, and expense topics. We added content for those topics. We also improved response formatting, article relevance, retrieval quality, and the ground-truth articles. Response and containment rates rose by 10 percentage points.
 
@@ -112,6 +112,6 @@ These are results I can share. Each came from work I did with other teams, and I
 
 **Check the judge.** I trust an LLM judge only as far as it agrees with human labels. So I spot-check its labels against people before anyone makes decisions from them.
 
-**The join did the most work.** The most useful work was not a model. It was connecting four systems that each held part of a session, so one session could be read from start to end.
+**Joining the four sources.** The work I found most useful was connecting four systems that each held part of a session, so one session could be read from start to end.
 
-*Related: [Evaluating retrieval failures separately from generation failures](#/writing/retrieval-vs-generation-failures)*
+*Related: [RAG evaluation: scoring retrieval and answers separately](#/writing/retrieval-vs-generation-failures)*

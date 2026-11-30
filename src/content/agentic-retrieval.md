@@ -2,14 +2,14 @@ A classic RAG system searches once, before the model starts. It turns the questi
 
 Agentic retrieval changes the order. The model gets tools, such as keyword search, a file reader, a link follower or a SQL query. It decides what to look for, reads what it finds, and decides again. The model runs the search in a loop, instead of getting one fixed result.
 
-Coding agents show this most clearly. They do not turn a repository into vectors and fetch the nearest chunks. They search the text for a function name, open the file, follow an import, and search again. For code, that works better than similarity search. This note asks when the same approach helps with other kinds of data.
+This note asks when that loop helps and when it does not.
 
 <figure class="diagram">
 <a href="diagrams/agentic-retrieval-loop.svg" target="_blank" rel="noopener"><img src="diagrams/agentic-retrieval-loop.svg" width="900" height="690" alt="Classic RAG retrieves once and answers. Agentic retrieval is a loop: the model decides what to look for, runs a tool, reads the results and decides whether it has enough, and repeats if not. Four failure points are marked: did not search, searched badly, found it but did not open it, and stopped early."></a>
 <figcaption>Left, one retrieval decision. Right, the decision repeats after each step, and each step can fail in its own way.</figcaption>
 </figure>
 
-## Why a loop can beat top-k
+## Where agentic search helps
 
 **Exact identifiers.** Embeddings are good at meaning and bad at exact strings. An error code, a product SKU, a policy number, or a function name often retrieves poorly by similarity. A keyword search finds it on the first try.
 
@@ -19,7 +19,7 @@ Coding agents show this most clearly. They do not turn a repository into vectors
 
 **Using the structure that's already there.** Folders, headings, links, and tables carry information. A vector index flattens them into chunks. An agent that can list a directory or follow a link uses that structure instead of throwing it away.
 
-## Where it loses
+## Where one-shot retrieval is better
 
 The loop has costs.
 
@@ -31,7 +31,7 @@ The loop has costs.
 
 I ran into a version of this in [SakethWiki](#/writing/sakethwiki-system-design). When index search found nothing, a model read excerpts of every page to choose context, which is a crude agentic fallback. It worked, but it was slow and hard to reason about. The lean refactor cut retrieval down to one path and one fallback. A model that searches is useful. A model that searches with no limit makes every question slow and expensive.
 
-## Use both
+## Combining both methods
 
 In my view, agents do not replace vector search. Vector search becomes one tool among several. An agent with semantic search, keyword search, and a document reader can pick whichever fits the question. It can use embeddings for fuzzy questions and grep for exact ones.
 
@@ -46,7 +46,7 @@ A rough rule:
 | Large, loosely written, high query volume | Vector or hybrid search, one shot |
 | Mixed | Agent with semantic search as one of its tools |
 
-## New ways to fail
+## Failure types in agentic search
 
 In [separating retrieval from generation failures](#/writing/retrieval-vs-generation-failures), retrieval failure was one bucket: the context didn't have what was needed. With an agent, that bucket splits:
 

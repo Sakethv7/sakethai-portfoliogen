@@ -1,4 +1,4 @@
-# What real AI crawlers did on my plain site and my AI site
+# AI crawlers: visits to my two test websites
 
 *Research note · 2026-11-03 · from the request log of my own test website*
 
@@ -47,7 +47,7 @@ Most strangers were scanners. 2,612 of the 3,170 stranger requests got a 404, an
 
 The largest single source was one address that claimed to be `Claude-User`. It sent 397 requests, all probes for secret files such as `/.env`. It hit every host I run: 112 on `legacy`, 100 on `ai`, 56 on `native`, 92 on `account` and 37 on `bot`. The address belongs to a hosting company, not to Anthropic. Two requests claimed to be Googlebot from addresses outside Google's range.
 
-No stranger requests came from Anthropic's published range for `Claude-User`. The 12 requests I saw from that range were my own test runs.
+My check matches `Claude-User` against Anthropic's published API address range. This is not the address list that Anthropic publishes for its crawlers. No stranger requests came from the API range. The 12 requests I saw from that range were my own test runs.
 
 ## Limits
 
@@ -56,4 +56,4 @@ No stranger requests came from Anthropic's published range for `Claude-User`. Th
 - I count requests, not visitors.
 - Vendor range lists change. These checks hold for the lists I saved on 2026-11-03.
 
-*Related: [The request log and the setup](#/writing/geo-agent-bench-setup) · [Do AI agents use the shortcuts a site gives them?](#/writing/geo-agent-bench) · [Signed requests](#/writing/geo-agent-bench-signatures)*
+*Related: [The request log and the setup](#/writing/geo-agent-bench-setup) · [AI agents and websites: llms.txt and markdown in 60 runs](#/writing/geo-agent-bench) · [Signed requests](#/writing/geo-agent-bench-signatures)*

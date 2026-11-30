@@ -1,4 +1,4 @@
-# How I set up the test website: Cloudflare, one small VM and a request log
+# Agent test setup: Cloudflare, one small VM and request logs
 
 *System design · 2026-11-03 · the setup behind my agent benchmark*
 

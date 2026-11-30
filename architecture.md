@@ -1203,3 +1203,58 @@ A single file with three sections hidden by CSS would ship all three in the page
 ### Open questions (ADR-066)
 
 See the open questions at the end of the ADR-066 block in `adr.md`.
+
+## Article text in the page file (ADR-067, proposed 2026-11-30)
+
+## Visual Level
+
+```mermaid
+flowchart TD
+    A[Build the site] --> B[Write one HTML file for each route]
+    B --> C{Does the route have a note file?}
+    C -- no --> D[Keep the empty page as today]
+    C -- yes --> E[Turn the note into HTML]
+    E --> F{Did it work?}
+    F -- no --> G[Stop the build and keep the live site]
+    F -- yes --> H[Put the title and article inside the page file]
+    H --> I[Browser loads the file]
+    I --> J[React replaces the text with the full page]
+    classDef new fill:#dbeafe,stroke:#2563eb,color:#111827
+    classDef fail fill:#fee2e2,stroke:#dc2626,color:#111827
+    class E,F,H new
+    class G fail
+```
+
+Blue is new. Red is the failure path, and grey exists today.
+
+### Problem
+
+Each page file has a title and a description, but its body is empty. The article appears only after the browser runs JavaScript. On 2026-11-30 I fetched five live pages without JavaScript. None had readable body text. A tool that does not run JavaScript gets no article.
+
+In an earlier test of Claude's API fetch tool, facts that needed JavaScript were missed in 10 of 10 runs. The same facts in the first page file were found in 10 of 10. This is one tool. It says nothing about search ranking or citation.
+
+### Complexity tier
+
+Static site with a build script. This change adds one step to the build script that exists. It adds no server, service or new package.
+
+**Prerendering** means that the build writes page content into the HTML file ahead of time. **Server rendering with hydration** is a larger form: React builds the page on the server, then attaches to that HTML in the browser. This proposal does not need it.
+
+### Components
+
+| Part | Today | Change |
+|---|---|---|
+| `src/lib/article.ts` | Turns Markdown into HTML in the browser | The build also calls it |
+| `scripts/routes.ts` | Writes head tags | Gets one function that puts HTML inside the root element |
+| `scripts/routeFilesPlugin.ts` | Writes route files | Reads the note file for routes that have one |
+| `src/main.tsx` | `createRoot(...).render` | No change. React replaces the contents of the root element |
+
+### Out of scope
+
+The home, Work list, Writing list, Experience list and résumé pages stay as they are. Structured data and `llms.txt` are also out. I have no evidence yet that either helps this site.
+
+### Open questions
+
+1. A visitor may see plain article text for a moment before React draws the full page. I have not measured how visible this is. Should the temporary text have simple styles, or none?
+2. A note with three views has three files. The proposal puts only the public view in the page file. Is that enough?
+3. Should the list pages get a plain list of links in a later change? Today a tool without JavaScript can find notes only through `sitemap.xml`.
+4. `architecture.md` and the other design docs are at the repository root. The global rule says `docs/`. This change follows the project rule and updates them in place.

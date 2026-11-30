@@ -29,8 +29,8 @@ These are my own reasoning, not claims from the sources above.
 1. **Bound the boost.** Relevance should decide most of the order. A saturating curve keeps the quality score from lifting an article that barely matches the question. A boost can reorder good candidates. It cannot rescue a bad one.
 2. **Build the score from things you can inspect.** The one I use comes from structure and freshness. Anyone can look at an article and see why it scored the way it did. It deliberately does not use click or usage data, because boosting what already gets used can create a loop where popular articles stay popular.
 3. **Decide what a missing score means.** Every article needs a value, even if it is a neutral default. Otherwise new or unscored content is quietly treated as either the best or the worst.
-4. **Log the boost.** When a bad answer comes back, I want to see whether the quality score pushed the wrong article up. That means recording relevance and the quality contribution separately in the trace. See [How fast can you open the trace behind a bad answer?](#/writing/traces-people-can-reach).
-5. **Test it with and without.** The boost is a ranking change, so it deserves a regression test. I compared results with and without it on a ground-truth set before relying on it, as described in [How to keep a test set useful after launch](#/writing/ground-truth-and-regression-tests). The numbers are internal, so I leave them out.
+4. **Log the boost.** When a bad answer comes back, I want to see whether the quality score pushed the wrong article up. That means recording relevance and the quality contribution separately in the trace. See [RAG observability: finding the trace behind a bad answer](#/writing/traces-people-can-reach).
+5. **Test it with and without.** The boost is a ranking change, so it deserves a regression test. Compare results with and without it on a ground-truth set, as described in [LLM evaluation: ground-truth sets and regression tests](#/writing/ground-truth-and-regression-tests).
 
 ## What it costs
 

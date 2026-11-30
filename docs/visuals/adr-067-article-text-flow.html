@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADR-067: article text in the page file</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#111827;--old:#e5e7eb;--olds:#6b7280;--new:#dbeafe;--news:#2563eb;--fail:#fee2e2;--fails:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1117;--fg:#f3f4f6;--old:#262b36;--olds:#9ca3af;--new:#172a4d;--news:#60a5fa;--fail:#431a1d;--fails:#f87171}}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif}
+h1{font-size:17px;margin:0 0 4px}.key span{display:inline-block;margin-right:14px}.key i{display:inline-block;width:12px;height:12px;margin-right:5px;border:2px solid}
+svg{display:block;width:100%;max-width:860px;height:auto;max-height:calc(100vh - 90px)}
+.o{fill:var(--old);stroke:var(--olds);stroke-width:1.5}.n{fill:var(--new);stroke:var(--news);stroke-width:2}.f{fill:var(--fail);stroke:var(--fails);stroke-width:2}
+text{fill:var(--fg);font-size:13px;text-anchor:middle;dominant-baseline:middle}.l{font-size:12px}
+path{fill:none;stroke:var(--olds);stroke-width:1.5;marker-end:url(#a)}
+</style></head><body>
+<h1>Where article text enters the build (ADR-067, proposed)</h1>
+<div class="key"><span><i style="background:var(--old);border-color:var(--olds)"></i>exists today</span><span><i style="background:var(--new);border-color:var(--news)"></i>new</span><span><i style="background:var(--fail);border-color:var(--fails)"></i>failure path</span></div>
+<svg viewBox="0 0 860 600" role="img" aria-label="Build flow for putting article text into page files, with failure paths">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--olds);stroke:none;marker-end:none"/></marker></defs>
+<rect class="o" x="170" y="10" width="260" height="38" rx="6"/><text x="300" y="29">Bundle the site and write the template</text>
+<path d="M300 48V68"/>
+<polygon class="o" points="300,70 440,102 300,134 160,102"/><text x="300" y="102">Do all routes pass checks?</text>
+<path d="M440 102H600"/><text class="l" x="515" y="92">no</text>
+<rect class="f" x="600" y="83" width="240" height="38" rx="6"/><text x="720" y="102">Stop the build</text>
+<path d="M300 134V158"/><text class="l" x="318" y="146">yes</text>
+<rect class="o" x="170" y="160" width="260" height="38" rx="6"/><text x="300" y="179">Set head tags for the next route</text>
+<path d="M300 198V218"/>
+<polygon class="n" points="300,220 450,254 300,288 150,254"/><text x="300" y="247">Has a note file and is</text><text x="300" y="263">not a redirect page?</text>
+<path d="M450 254H600"/><text class="l" x="520" y="244">no</text>
+<rect class="o" x="600" y="235" width="240" height="38" rx="6"/><text x="720" y="254">Write the file with no article</text>
+<path d="M300 288V312"/><text class="l" x="318" y="300">yes</text>
+<rect class="n" x="170" y="314" width="260" height="38" rx="6"/><text x="300" y="333">Render the note to HTML</text>
+<path d="M300 352V372"/>
+<polygon class="n" points="300,374 450,408 300,442 150,408"/><text x="300" y="401">Is there article text and</text><text x="300" y="417">one root element?</text>
+<path d="M450 408H600"/><text class="l" x="520" y="398">no</text>
+<rect class="f" x="600" y="389" width="240" height="38" rx="6"/><text x="720" y="408">Stop and name the route</text>
+<path d="M720 427V472"/>
+<rect class="f" x="600" y="474" width="240" height="38" rx="6"/><text x="720" y="493">Live site stays unchanged</text>
+<path d="M840 102H852V493H842"/>
+<path d="M300 442V466"/><text class="l" x="318" y="454">yes</text>
+<rect class="n" x="170" y="468" width="260" height="38" rx="6"/><text x="300" y="487">Write the file with the article</text>
+<path d="M300 506V526"/>
+<rect class="o" x="150" y="528" width="300" height="38" rx="6"/><text x="300" y="547">Deploy, then React replaces the root</text>
+</svg>
+</body></html>

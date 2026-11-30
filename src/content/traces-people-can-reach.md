@@ -16,7 +16,7 @@ In the setups I have seen, the retrieved chunks are the field most often left ou
 
 The prompt version helps for a different reason. When quality drops after a change, I filter traces by version and compare. In [Lekhni](#/writing/lekhni-system-design), my meeting-notes app, every generation logs its prompt version. A worse batch of notes then points to the change that caused it.
 
-## Make the trace one click away
+## Linking traces from complaints and dashboards
 
 Most of the fix is wiring, not a new tool.
 
@@ -32,7 +32,7 @@ Engineers usually build traces for themselves. But many failures belong to other
 
 Those people will not read a raw JSON log. Give them a plain view: the question, the documents that came back, the answer, and a label for what went wrong. A content owner can then see that no document covers the question and add one. The fix does not need to pass through three teams.
 
-## A trace alone is not enough
+## Joining traces to user outcomes
 
 A trace shows what the model did. It does not show what the user did next. Did they ask again in other words, open a support case, or give up?
 
@@ -44,14 +44,14 @@ Tools such as Arize Phoenix and Langfuse already capture and store traces and sh
 
 I learned this the hard way. [SakethWiki](#/writing/sakethwiki-system-design), my notes app, once had its own monitoring layer with dashboards and queues. It had more code to maintain than the app it watched. I moved model telemetry to Langfuse and removed that code. After the move I read traces more often, not less.
 
-## Treat a missing trace as a bug
+## Checking for missing traces
 
 If I debug with traces, a request without a trace is a blind spot. I check for it like any other data problem. Lekhni's health report checks, for every session, that a trace exists for the generation. The check is simple, and when it fails it says exactly which session has no trace.
 
-## One tradeoff
+## Privacy tradeoff
 
 Easy access works against privacy. Traces hold user questions and sometimes the documents behind them. So easy access needs rules: hide sensitive fields, limit views by role, and set how long traces are kept. I set these rules at the start. When teams add them later, they often lock the traces away completely, and then nobody reads them.
 
-## A simple test
+## A check for your own setup
 
 Pick a bad answer from last week. Time how long it takes to open its trace, see what was retrieved, and know which step failed. If it takes less than a minute, the setup works. If it takes longer, I would fix that before I add another metric.

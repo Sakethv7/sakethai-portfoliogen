@@ -1,4 +1,4 @@
-# Who should write a coding agent's memory?
+# Coding agent memory: system logs compared with agent-written notes
 
 *Research note · Agent evaluation · Claude Code, Claude Haiku*
 
@@ -17,7 +17,7 @@ In the final test, the owner gave the agent 1, 3 or 6 decisions over several ses
 | A notes file the agent writes itself | 0.25 | 0.25 | 0.19 |
 | A goal tree with live checks, plus the same log | 1.00 | 1.00 | 1.00 |
 
-Each value is the share of changed rules in the right state at the end. There were 81 valid runs, and the batch cost $7.38.
+Each value is the share of changed rules in the right state at the end. At each level, the run with no memory was repeated 3 times and each other memory type 8 times. That makes 81 valid runs, and the batch cost $7.38.
 
 ![Decision score by number of decisions, one line per memory type](goal-contract/sweep.svg)
 
@@ -55,7 +55,7 @@ The goal tree scored the same as the plain log and cost up to 1.39 times as much
 
 ## Limits
 
-- One model (Claude Haiku), one small task family, and 8 runs per memory type at each level. Read this as a pilot, not proof.
+- One model (Claude Haiku), one small task family, and at most 8 runs per memory type at each level. Read this as a pilot, not proof.
 - The notes arm got no reminder in its prompts. Only the notes file itself said to keep it current, and the agent had to choose to open it. A reminder may close much of the gap. That is the next test.
 - In an earlier test with one change and no extra task, plain notes worked in 8 of 8 runs. My reading is that the per-session task pulled the agent away from its notes. I have not tested that reading.
 - I wrote the tasks, the rules and the hidden tests, so I may have tuned the difficulty without meaning to.

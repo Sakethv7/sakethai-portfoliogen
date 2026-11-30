@@ -1,10 +1,10 @@
-# Do AI agents use the shortcuts a site gives them? A 60-run pilot
+# AI agents and websites: llms.txt and markdown in 60 runs
 
 *Research build log · 2026-11-03 · my own test site and my own runs*
 
 > **In one paragraph.** I built a small fictional website and published it two ways: as plain HTML, and with extra shortcuts for AI agents (an `llms.txt` index and a markdown copy of each page). Then I sent Claude Sonnet 5.5 to answer 6 questions on each version, 5 times each. All 60 answers were correct on both versions. The shortcuts did not make the agent faster or cheaper. In 6 of 30 runs the agent read `llms.txt`. On the one task where it did so every time, those runs cost about 24% more input tokens and fetched no fewer pages. This is one agent on one small site. It is a pilot, not a ranking.
 
-The companion notes cover the marketing side ([SEO, AEO, GEO](#/writing/seo-aeo-geo)) and the security side ([Who is reading your website?](#/writing/geo-interceptor)). Both rest on claims I could not test. This project tests one of them.
+The companion notes cover the marketing side ([SEO, AEO, GEO](#/writing/seo-aeo-geo)) and the security side ([AI web traffic: agent identity, interceptors and security](#/writing/geo-interceptor)). Both rest on claims I could not test. This project tests one of them.
 
 ## The question
 
@@ -75,4 +75,4 @@ The pilot does not show that `llms.txt` is useless. It shows that for one agent 
 
 The next steps were a larger site where a shortcut can pay off, harder tasks, and a second agent. The [Phase A follow-up](#/writing/geo-agent-bench-phase-a) added heavier pages, a local model and planted files. [Phase E](#/writing/geo-agent-bench-phase-e) tested a 101-page site.
 
-*Related: [SEO, AEO, GEO](#/writing/seo-aeo-geo) · [Who is reading your website?](#/writing/geo-interceptor)*
+*Related: [SEO, AEO, GEO](#/writing/seo-aeo-geo) · [AI web traffic: agent identity, interceptors and security](#/writing/geo-interceptor)*

@@ -1,10 +1,10 @@
-# Choosing local Qwen models: memory, context and JSON
+# Local LLMs: Qwen model choice, memory and JSON output
 
 *Engineering note · 2026-10-28 · from Lekhni, my local meeting-notes app*
 
 > **In one paragraph.** I run Qwen models, open AI models from Alibaba, on my 16 GB Mac through Ollama. I started by looking for "the best model". I found that each step of a pipeline needs a model that fits in memory next to everything else, returns output the code can parse, and passes that step's checks. This note covers why I chose Qwen, a benchmark against Llama, Mistral and newer Qwen models, the GPU memory limit on a 16 GB Mac, the context-window setting that cost me 3.3 GiB, schema-constrained JSON, and how a model becomes the default.
 
-## One app, several model jobs
+## The model calls in Lekhni
 
 Lekhni turns recordings into notes. It does not make one model call. It makes several kinds:
 
@@ -25,11 +25,11 @@ The constraint came first. Lekhni had to run free and keep recordings on the Mac
 
 Four properties of Qwen 3 fit the job, from the [release post](https://qwenlm.github.io/blog/qwen3/) and the [Qwen3-8B card](https://huggingface.co/Qwen/Qwen3-8B). The weights are open under Apache 2.0, so there is no API cost. The family has six dense sizes (0.6B to 32B), so a step can move to a smaller model without changing the runtime. `enable_thinking=False` stops the reasoning block, which notes do not need. And the 8B model reads 32,768 tokens natively, against my routine window of 16,384.
 
-On 2026-08-09 I ran Lekhni's eval fixtures on two local models with the same prompt version. `qwen2.5:7b` passed 39 of 48 runs (81%). It failed with no title, an "Action items" section on a meeting that had none, or a missing "Decisions" section. `qwen3:8b` passed 7 of 8 (88%). Qwen 2.5 was about three times faster, but its failures were ones a user would see. I made Qwen 3 the only supported local line that day. On later prompt versions it passed 15 of 15. The run counts differ, so treat this as a direction. I have not run the same fixtures on a hosted model, so I cannot say the local model matches a hosted one.
+On 2026-08-09 I ran Lekhni's eval fixtures on two local models with the same prompt version. `qwen2.5:7b` passed 39 of 48 runs (81%). It failed with no title, an "Action items" section on a meeting that had none, or a missing "Decisions" section. `qwen3:8b` passed 7 of 8 (88%). Qwen 2.5 was about three times faster, but its failures were ones a user would see. I made Qwen 3 the only supported local line that day. On the next two prompt versions it passed 15 of 15. A later version, run on 2026-10-29, failed 2 of 18 runs on one fixture, then passed 9 of 9 the next day. The run counts differ, so treat this as a direction. I have not run the same fixtures on a hosted model, so I cannot say the local model matches a hosted one.
 
 ## Benchmark: Qwen against other local models (2026-10-28)
 
-Two months later I tested Qwen 3 against newer local models. The harness reused Lekhni's real prompts, schemas and long-recording pipeline. It ran one setup at a time on the same M4 and deleted each model afterwards, because the disk had about 13 GB free. Stage 1 screened every setup on the five fixtures (three runs each) and one 33,000-character talk. Stage 2 ran a 58-minute recording only on the best setups.
+Two months later I tested Qwen 3 against newer local models. The harness reused Lekhni's real prompts, schemas and long-recording pipeline. It ran one setup at a time on the same M4 and deleted each model afterwards, because the disk had about 13 GB free. Stage 1 screened every setup on the five fixtures (three runs each) and one 33,000-character talk. Stage 2 ran a 58-minute recording only on the best setups. I have not published the raw result files for this benchmark.
 
 | Setup | Fixtures passed | Talk time | Talk note | Peak memory |
 |---|---|---|---|---|
@@ -52,9 +52,9 @@ Stage 2 used a 58-minute system-design mock interview. It takes the chunked path
 
 **The smaller chunk model did not help.** It was not faster in total, and its note dropped 44 evidence items. Ollama logged "model predicted to exceed available memory, evicting" at each switch between the 4B and 8B model. The two do not fit in GPU memory together, so every switch reloads one. The GPU section below explains why.
 
-**The benchmark also found a bug in my app.** The first `qwen3:8b` run on the long recording failed. One chunk call took longer than Lekhni's fixed 120-second limit, and the whole 20-minute note was lost. The fix is to stream the answer, stop a call only on silence, size each limit from the work, and skip a failed chunk with a note. The design is in [Stop a model call on silence, not on total time](#/writing/model-call-timeouts).
+**The benchmark also found a bug in my app.** The first `qwen3:8b` run on the long recording failed. One chunk call took longer than Lekhni's fixed 120-second limit, and the whole 20-minute note was lost. The fix is to stream the answer, stop a call only on silence, size each limit from the work, and skip a failed chunk with a note. The design is in [Local LLMs: timeouts for slow model calls](#/writing/model-call-timeouts).
 
-## Memory is weights plus the KV cache
+## Model memory: weights and KV cache
 
 A model in memory has two large parts. The **weights** are the trained parameters, about 5 GB for `qwen3:8b` at 4 bits. The **KV cache** stores the attention keys and values for every token in the context, so the model does not recompute them. The [Qwen3-8B card](https://huggingface.co/Qwen/Qwen3-8B) lists 36 layers and 8 KV heads. With a head size of 128 and a 16-bit cache:
 
@@ -68,19 +68,19 @@ KV cache per token = 2 (K and V) × 36 layers × 8 KV heads × 128 × 2 bytes
 
 On a 16 GB machine, the cache for a long window can cost more than the model.
 
-## The GPU does not get all 16 GB
+## GPU memory limit on a 16 GB Mac
 
 Apple Silicon has unified memory, but macOS limits how much the GPU can wire. On this Mac `sysctl iogpu.wired_limit_mb` returns 0, which means the system default. Ollama's log shows what that is in practice: `free="11.8 GiB"` of Metal memory. That is the budget for every loaded model and its cache. You can raise it with `sudo sysctl iogpu.wired_limit_mb=<MB>` ([llmconfigurator](https://llmconfigurator.com/en/guides/troubleshooting/increase-metal-vram-limit-apple-silicon)), but every gigabyte comes from macOS and the other apps.
 
 That budget explains the chunk-model result. `qwen3:8b` with a 16K window sits at about 7.4 GB, and a 4B model needs about 3.7 GiB more. Together they pass the limit, so Ollama evicts one to load the other. A second local model gives no parallel work on this Mac. It only adds reloads.
 
-## The setting that cost 3.3 GiB
+## Context window size and memory use
 
 Ollama's context window is `num_ctx`, and the [FAQ](https://docs.ollama.com/faq) gives a default of 4,096 tokens, which is too small for a transcript. My first version used 40,960 tokens for the final note and 16,384 for chunks. Two things went wrong. Ollama reserved the cache for the full window, so the 40K window held about 3.3 GiB more than the 16K one and no routine call used it. And Ollama reloaded the model when a call asked for a different `num_ctx`, so every long note paid for a reload between the chunk step and the final step.
 
 The fix was one shared window, `OLLAMA_NUM_CTX=16384`, with a step-up only for a single call that would not fit. A quantized cache is another lever I have not adopted. The FAQ says a `q8_0` cache (`OLLAMA_KV_CACHE_TYPE`) uses about half the memory of `f16`, with a small loss of precision.
 
-## JSON and the default-model rule
+## JSON output and choosing the default model
 
 Every JSON step (chunk extraction, pattern extraction, the privacy filter, repair) passes a schema in Ollama's [`format` field](https://docs.ollama.com/capabilities/structured-outputs). That removes malformed structure as a failure. It does not remove running out of tokens: if a chunk hits its output limit mid-object, the JSON is cut off. So each JSON call keeps one repair attempt on the same schema. This is also why the runtime mattered. My [Ollama versus MLX benchmark](#/writing/ollama-vs-mlx-benchmark) covers it.
 
@@ -103,4 +103,4 @@ A candidate model becomes the default only after the evals show it holding up. `
 - Qwen, [Qwen3-8B model card](https://huggingface.co/Qwen/Qwen3-8B)
 - llmconfigurator, [Increase the Metal VRAM limit on Apple Silicon](https://llmconfigurator.com/en/guides/troubleshooting/increase-metal-vram-limit-apple-silicon)
 
-*Related: [Ollama or MLX: how I benchmarked a local model runtime](#/writing/ollama-vs-mlx-benchmark) · [Lekhni: system design of a local-first meeting-notes app](#/writing/lekhni-system-design)*
+*Related: [Local LLMs: Ollama and MLX benchmark on one Mac](#/writing/ollama-vs-mlx-benchmark) · [System design: Lekhni, a local meeting-notes app](#/writing/lekhni-system-design)*

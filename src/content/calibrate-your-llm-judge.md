@@ -72,7 +72,7 @@ When agreement stays low, fix the rubric before you swap the model. A vague rubr
 
 A calibration goes out of date. The judge prompt changes. The model gets upgraded. The assistant starts answering a new kind of question.
 
-So store the calibration with every run. For each scoring job, record the judge model, the prompt version, the date of the last calibration, and its true positive and negative rates. This is the same idea as the run metadata in [You can't review an eval you can't find](#/writing/retrieval-quality-review). A score without its judge version can't be compared to last month's. When the prompt changes, re-run the held-out check before trusting the new trend.
+So store the calibration with every run. For each scoring job, record the judge model, the prompt version, the date of the last calibration, and its true positive and negative rates. This is the same idea as the run metadata in [RAG evaluation: tracing scores to their jobs in a weekly review](#/writing/retrieval-quality-review). A score without its judge version can't be compared to last month's. When the prompt changes, re-run the held-out check before trusting the new trend.
 
 Also keep a few of the labeled examples as a permanent check. If a prompt edit changes how the judge scores them, you find out the same day.
 
@@ -90,7 +90,7 @@ For a RAG system, a judge scores [retrieval separately from generation](#/writin
 
 This matters most when you try something like [reranking](#/writing/rerank-before-you-generate). The way you decide it worked is a change in scores. If the judge is not calibrated, you cannot tell a real gain from judge noise.
 
-## A simple test
+## A check for your own dashboard
 
 Pick one metric your dashboard reports. Find the labeled examples that back it. Ask what the true positive and true negative rates are, and when they were last measured. If nobody can answer in a minute, I would not trust the score. Check the judge before you act on the next drop.
 

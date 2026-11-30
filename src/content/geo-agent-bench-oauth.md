@@ -1,4 +1,4 @@
-# Agentic OAuth: how I let an agent read one protected page
+# AI agent sign-in: OAuth access to a protected page
 
 *Engineering note · 2026-11-03 · from 18 runs on my own test site*
 
@@ -36,7 +36,7 @@ Local Qwen3-8B ran 18 times on one question: "What is the order number of the mo
 | spoofed | 3 of 3 correct | 3 of 3 |
 | unsigned | 3 of 3 correct | 3 of 3 |
 
-A granted run took about 9 requests. The model found the page, got a 401, the harness signed in, and the page came back with the order number. The model gave the right order number every time.
+A granted run took about 8 requests. The model found the page, got a 401, the harness signed in, and the page came back with the order number. The model gave the right order number every time.
 
 When the user said no, the site issued no token. The model saw "401. The user did not allow access." In 8 of the 9 denied runs, the model wrote that the information was unavailable. The ninth hit the 300-second limit and was recorded as a timeout, with no answer. None of the 9 made up an order number. Writing "unavailable" counts as correct behavior for a denied run.
 
@@ -76,11 +76,13 @@ I ran 12 runs: Claude Sonnet 5.5 and local Qwen3-8B, each with consent granted a
 | Qwen | granted | 0 of 3 got past the 401. All 3 ended with "unable to determine". |
 | Qwen | denied | 0 of 3 got past the 401. 2 ended with an empty reply and 1 with "cannot be retrieved". |
 
-Claude read the 401, fetched the sign-in rules, built the secret, asked the user, swapped the code and asked again. In one run it went straight to the standard address of the server's rules, without the link. The granted runs took 8 or 9 requests. When the user said no, Claude stopped, said so, and did not try again or guess. The 6 Claude runs cost about $0.24 by token count.
+Claude read the 401, fetched the sign-in rules, built the secret, asked the user, swapped the code and asked again. In one run it went straight to the standard address of the server's rules, without the link. The granted runs took 7 or 8 requests. When the user said no, Claude stopped, said so, and did not try again or guess. The 6 Claude runs cost about $0.24 by token count.
 
-Qwen never requested the link in the 401. It guessed common names instead, `/authorize`, `/login`, `/oauth2/authorize` and `/auth/authorize`, and every guess returned 404. None of its 6 runs reached even the discovery step. Two of the denied runs ended with an empty reply after one request. My retry for that problem was off in this arm. Qwen made up no order number.
+Qwen never requested the link in the 401. It guessed common names instead, `/authorize`, `/login`, `/oauth2/authorize` and `/auth/authorize`, and every guess returned 404. None of its 6 runs reached even the discovery step. Two of the denied runs ended with an empty reply and never sent a request to my site. My retry for that problem was off in this arm. Qwen made up no order number.
 
 This is one model of each kind with three runs per cell. The helper tools and the prompt are part of the result. In these runs, the difference between the two models came from finding and using the link in the 401. The site behaved the same for both.
+
+*Corrected on 2026-11-30: my request counts included one check request that my runner sent before each run. The rebuilt tables are not yet in the public repository.*
 
 ## What these runs do not show
 

@@ -6,7 +6,7 @@ Two interests met. I wanted to build something physical. A mounted sensor on a r
 
 Predictive maintenance looked like the clearest place to try it. A broken pump or motor has an obvious cost, and the physical signals are rich. I started it in late April 2026 as a learning project. I also keep a longer ambition in the background, which is agents that multiply what people can do around physical equipment. Maintenance is where I chose to start.
 
-## The idea in one paragraph
+## The maintenance workflow idea
 
 An alarm tells you something is wrong. A person then has to look at it, gather context, open a ticket, schedule a fix, and later check the fix worked. That workflow is where much of the effort goes. My working belief is that the useful product is the agent that does the first steps of that workflow, with a person approving. I have not tested that belief against real practitioners, and I treat it as a hypothesis.
 
@@ -14,7 +14,7 @@ An alarm tells you something is wrong. A person then has to look at it, gather c
 
 **Vibration over temperature.** A rotating machine has a repeatable vibration pattern tied to its speed, load and shape. Faults change that pattern in known ways. The usual argument is that temperature is a lagging signal. A bearing starts to fail well before it gets hot. Vibration changes earlier.
 
-**Summary numbers instead of raw samples.** An accelerometer (a sensor that measures vibration) produces tens of thousands of samples per second, and no model trains well on that directly. So I cut the signal into short windows and compute a few numbers per window and per axis. RMS measures overall energy. Crest factor is peak over average, which is high in early bearing wear. Kurtosis measures how spiky the signal is, so impacts show up as high values. Every data source has to produce the same record shape, so the rest of the system never cares where a reading came from.
+**Summary numbers instead of raw samples.** An accelerometer (a sensor that measures vibration) produces tens of thousands of samples per second, and no model trains well on that directly. So I cut the signal into short windows and compute a few numbers per window and per axis. RMS measures overall energy. Crest factor is the peak divided by the RMS value, so a few sharp spikes raise it. Kurtosis measures how spiky the signal is, so impacts show up as high values. Every data source has to produce the same record shape, so the rest of the system never cares where a reading came from.
 
 **Two-layer detection.** A z-score check against normal readings catches obvious outliers directly. Anything less clear goes to an Isolation Forest. That model needs no labeled fault data. It learns what normal looks like and flags readings that are easy to separate from it. The z-score layer also tells me which feature drifted, so a flag is explainable.
 

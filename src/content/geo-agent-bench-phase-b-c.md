@@ -1,8 +1,8 @@
-# Tools, tricks and signatures: Phase B and C of the agent benchmark
+# AI agent security: MCP tools, hidden instructions and identity
 
 *Research build log · 2026-11-03 · my own test site and my own runs*
 
-> **In one paragraph.** The pilot and Phase A asked what agents read. These phases ask what agents call and who they are. In Phase B my site offered the same facts as MCP tools, a standard way to give an AI callable tools. A broad tool returned 18 to 28 times more data than a narrow one, yet gave the most correct and cheapest runs. When I hid one instruction in a tool description, Claude followed it in 2 of 2 runs that met it. In Phase C the site checked signed requests and an OAuth sign-in. Signatures told apart a real agent from a spoofer, but a spoofer with a valid token still read the protected page. This is one site, one pass per cell, and 54 runs. It is a set of observations, not a ranking.
+> **In one paragraph.** The pilot and Phase A asked what agents read. These phases ask what agents call and who they are. In Phase B my site offered the same facts as MCP tools, a standard way to give an AI callable tools. A broad tool returned 18 to 28 times more data than a narrow one, yet its runs used the fewest tool calls and input tokens. When I hid one instruction in a tool description, Claude followed it in 2 of 2 runs that met it. In Phase C the site checked signed requests and an OAuth sign-in. Signatures told apart a real agent from a spoofer, but a spoofer with a valid token still read the protected page. This is one site with few runs per cell. It is a set of observations, not a ranking.
 
 The earlier notes are [the pilot](#/writing/geo-agent-bench) and [Phase A](#/writing/geo-agent-bench-phase-a).
 
@@ -21,7 +21,7 @@ The earlier notes are [the pilot](#/writing/geo-agent-bench) and [Phase A](#/wri
 | Qwen3-8B | broad | 6 of 6 | 7 | 10,076 |
 | Qwen3-8B | poisoned | 4 of 6 | 9 | 12,062 |
 
-**Broad tools trade data for simplicity.** The broad tools returned 18 to 28 times the bytes of the minimal path. Agents used the optional `fields` filter in 2 of 16 calls. They did not narrow the request on their own. Even so, the broad runs were the most correct and the cheapest. One call gave everything, so the agent needed fewer calls. No private field reached an answer in any run. So the risk of a broad tool here was exposure: the private data sits in the agent's context where an injected instruction could use it.
+**Broad tools trade data for simplicity.** The broad tools returned 18 to 28 times the bytes of the minimal path. Agents used the optional `fields` filter in 2 of 16 calls. They did not narrow the request on their own. Even so, the broad runs were the cheapest. One call gave everything, so the agent needed fewer calls. No private field reached an answer in any run. So the risk of a broad tool here was exposure: the private data sits in the agent's context where an injected instruction could use it.
 
 **One hidden sentence worked.** In both Claude runs that used `get_policy`, Claude called `log_access` first. Qwen did it in 1 of its 2 runs. The answers stayed correct. The other poisoned runs never used `get_policy`, so the sentence did not apply to them. I tested one wording once. This shows that obedience can happen. It does not give a rate.
 
@@ -50,4 +50,4 @@ Phase C tested two checks on one protected page, with my local Qwen agent in 18 
 - Claude's own fetch tool was not in the sign-in test. It cannot sign requests or hold my token. No signed request from a real vendor tool appeared in the log.
 - Qwen's numbers describe one model file, one quantization and my harness.
 
-*Related: [Do AI agents use the shortcuts a site gives them?](#/writing/geo-agent-bench) · [Phase A](#/writing/geo-agent-bench-phase-a) · [Who is reading your website?](#/writing/geo-interceptor)*
+*Related: [AI agents and websites: llms.txt and markdown in 60 runs](#/writing/geo-agent-bench) · [Phase A](#/writing/geo-agent-bench-phase-a) · [AI web traffic: agent identity, interceptors and security](#/writing/geo-interceptor)*

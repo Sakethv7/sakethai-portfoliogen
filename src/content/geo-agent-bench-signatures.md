@@ -1,4 +1,4 @@
-# Signed requests: telling a real agent from one that copies its name
+# AI agent identity: signed web requests with Web Bot Auth
 
 *Engineering note · 2026-11-03 · from my own test site and its log*
 
@@ -43,7 +43,7 @@ Then I read the newest working-group draft, from 2026-10-29. It changed the valu
 
 Both times the cause was the same. Code that I write for both sides of a check agrees with itself, so only the text of the standard can show a mismatch. My 18 sign-in runs used the oldest form, and I did not rerun them.
 
-## Other people's code
+## Testing against Cloudflare's package
 
 My signer and verifier agreed with each other, and I had found two mismatches only by reading. So I ran someone else's code. Cloudflare publishes a reference package for Node, `web-bot-auth`, under the Apache-2.0 license. I installed it in a scratch folder without running its install scripts. I tested in both directions, offline, with a throwaway key.
 

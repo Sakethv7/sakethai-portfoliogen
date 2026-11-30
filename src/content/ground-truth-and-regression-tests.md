@@ -4,9 +4,9 @@ A ground-truth set and a regression test help with this. The ground-truth set is
 
 This note covers how to build the set and what goes in each item. It also covers how to run the set as a gate and how to stop it going stale. It builds on the [failure split](#/writing/retrieval-vs-generation-failures) and on [calibrating the judge](#/writing/calibrate-your-llm-judge). I use regression tests on a ground-truth benchmark for the production assistant described in the [case study](#/experience/enterprise-ai-quality). The sources below are the published evidence I found on how to do this well.
 
-## Two kinds of eval, one pipeline
+## Capability evals and regression evals
 
-Anthropic, the company that makes the Claude models, has a [guide to agent evals](https://anthropic.com/engineering/demystifying-evals-for-ai-agents) An eval (short for evaluation) is a repeatable test of an AI system's output. The guide separates two jobs that people often mix up.
+Anthropic, the company that makes the Claude models, has a [guide to agent evals](https://anthropic.com/engineering/demystifying-evals-for-ai-agents). An eval (short for evaluation) is a repeatable test of an AI system's output. The guide separates two jobs that people often mix up.
 
 A **capability eval** asks what the system can do well. It should start with a low pass rate, because it targets things the system still struggles with. A **regression eval** asks whether the system still handles everything it used to. It should sit near 100%. A drop means something broke.
 
@@ -74,7 +74,7 @@ Four design choices are important.
 
 Husain also draws a line between uses. In continuous integration, evals gate code changes. In production, the same ideas track ongoing health and drift. They are related but not the same job.
 
-## Keep the set alive
+## Maintaining the test set
 
 Langfuse's guide warns that a set goes stale without any visible sign. Documents and products change. A set that was right in March can be wrong by autumn.
 
@@ -87,11 +87,11 @@ Four habits slow the decay.
 
 Anthropic says to treat eval maintenance as routine, like maintaining unit tests, with a clear owner. Husain suggests re-running error analysis after major changes and checking 10 to 20 traces each week. This pairs with the [weekly review](#/writing/retrieval-quality-review): the review finds the new failures, and the set is where they go to stay fixed.
 
-## Read the transcripts
+## Checking graders by reading transcripts
 
 A passing score proves little if the grader is wrong. Anthropic says they don't take eval scores at face value until someone has read the details and some transcripts. Do this on a sample of both passes and failures. It catches broken graders, ambiguous tasks and answers that pass for the wrong reason.
 
-## One trap: overfitting
+## Overfitting to the test set
 
 If you tune your prompt against the same items every time, the score rises without the system getting better. It learns your test. Keep part of the set out of the tuning loop. Look at it only for the final check, as in judge calibration. Add fresh real failures regularly, so the set keeps changing.
 
@@ -103,6 +103,6 @@ If you tune your prompt against the same items every time, the score rises witho
 
 **Maintenance.** The set needs an owner and a calendar. When nobody maintains the set, its passing scores stop meaning anything.
 
-## A simple test
+## A check for your own setup
 
 Pick the last change you shipped. Can you show which questions got better and which got worse? The check should use a fixed set and a recorded baseline, and take a few minutes at most. If you can, you have regression testing. If you can only say it felt better, I would start with 20 real failures and one threshold.

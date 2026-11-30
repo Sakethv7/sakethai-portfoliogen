@@ -1,4 +1,4 @@
-# Stop a model call on silence, not on total time
+# Local LLMs: timeouts for slow model calls
 
 *System design · 2026-10-28 · built in Lekhni, my local note-taking and meeting-summarizing app*
 
@@ -44,7 +44,7 @@ A fixed total-time limit does not fit text generation. How long a call takes dep
 
 ## The design
 
-### 1. Stream, and stop on silence
+### 1. Streaming with a silence limit
 
 Each call now asks Ollama to stream (`"stream": true`). A working model sends a token every fraction of a second, so a stuck model shows up as silence. The read timeout becomes a **silence limit**: the call stops only when nothing arrives for that long.
 
@@ -54,7 +54,7 @@ A **ceiling** stays as a backstop. It is a generous total limit, for a model tha
 
 Streaming also brings measurement for free. Ollama's last streamed line reports prompt tokens, output tokens, and the reading and writing times. Lekhni now records them for every call, which is how the writing-speed numbers above were measured.
 
-### 2. Size every limit from the work
+### 2. Limits computed from token budgets
 
 Both limits are computed from the call itself, not typed in by hand:
 
@@ -80,7 +80,7 @@ The merge ceiling comes out close to the old 900 seconds. That is a useful check
 <figcaption>The old limit sits left of where a worst-case call ends. The new limits are sized from the work.</figcaption>
 </figure>
 
-### 3. Retry a chunk once, then skip it and say so
+### 3. Retries and skipped chunks
 
 A chunk attempt is the extraction call plus its repair. If it fails, it runs once more. If it fails again, Lekhni skips that chunk and adds one line under the note's summary:
 

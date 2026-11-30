@@ -1,8 +1,8 @@
-# SEO, AEO, GEO: how buyers find a business now
+# SEO, AEO and GEO: how buyers find businesses through AI
 
 For twenty years, a business won attention by ranking on a page of ten blue links. That page still exists. But more buyers now get one written answer instead, from Google's AI Overviews, ChatGPT, Perplexity, or Claude. Some buyers do not read an answer at all. They send an agent to compare options and book.
 
-Marketing teams use three names for the work this needs. This note defines each one, shows what the evidence says, and ends with what a business can actually do. The security side of the same change is in a companion note, [Who is reading your website?](#/writing/geo-interceptor).
+Marketing teams use three names for the work this needs. This note defines each one, shows what the evidence says, and ends with what a business can actually do. The security side of the same change is in a companion note, [AI web traffic: agent identity, interceptors and security](#/writing/geo-interceptor).
 
 ## Three names, three goals
 
@@ -56,7 +56,7 @@ I think SEO is still the base. A page that search engines cannot crawl or trust 
 
 For businesses where the buyer wants to act, such as booking travel, the bigger change is that direct way to act. A page helps an AI tool describe a business. An API lets an agent complete the sale.
 
-Opening the site to agents also opens it to visitors a business does not want. The companion note covers that side: [Who is reading your website?](#/writing/geo-interceptor).
+Opening the site to agents also opens it to visitors a business does not want. The companion note covers that side: [AI web traffic: agent identity, interceptors and security](#/writing/geo-interceptor).
 
 ## What this note does not claim
 

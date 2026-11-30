@@ -1,4 +1,4 @@
-# A fast first check in front of the big model
+# RAG safety: a small guard model in front of Gemini
 
 *Engineering note · 2026-11-17, updated 2026-11-18 · from RAG Mini, my small document question-answering app*
 

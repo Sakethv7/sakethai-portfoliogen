@@ -956,3 +956,40 @@ Caption: Grey exists today. Blue is new or changed. Red is a failure path. Level
 ### State
 
 The only state is the active view id. It lives in the hash. It is not stored anywhere else, so a reload returns the same view.
+
+## Article text at build time (ADR-067, proposed 2026-11-30)
+
+## Visual Level
+
+```mermaid
+flowchart TD
+    A[Take the next route] --> B{Does it point to another page?}
+    B -- yes --> C[Write head tags only]
+    B -- no --> D{Does it have a note file?}
+    D -- no --> C
+    D -- yes --> E[Read and render the note]
+    E --> F{Is the root element in the template once?}
+    F -- no --> G[Stop the build with the route name]
+    F -- yes --> H{Is the article empty?}
+    H -- yes --> G
+    H -- no --> I[Write the file with head tags and article]
+    classDef new fill:#dbeafe,stroke:#2563eb,color:#111827
+    classDef fail fill:#fee2e2,stroke:#dc2626,color:#111827
+    class E,F,H,I new
+    class G fail
+```
+
+Blue is new and red is the failure path. Grey steps exist today.
+
+### Steps
+
+1. The build writes the template, `dist/index.html`, as today.
+2. The plugin checks the routes, as today. A missing note file stops the build.
+3. For each route with `body` and no `canonicalPath`, the plugin reads `src/content/<body>.md`.
+4. It calls `prepareArticle` with the route path and the site base. Links and image paths then match the live site.
+5. It puts the title, the plain sentence and the article inside the root element, within an `<article>` element.
+6. In the browser, React clears the root element and draws the page, as it does today.
+
+### Failure and retry
+
+A failure stops the build before upload, so the live site keeps the last good version. There is no retry. Fix the note or the code and build again. `404.html` and the home page stay without inserted text.
