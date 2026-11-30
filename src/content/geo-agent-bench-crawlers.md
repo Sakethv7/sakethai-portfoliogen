@@ -55,5 +55,3 @@ My check matches `Claude-User` against Anthropic's published API address range. 
 - ClaudeBot publishes no address list, so its identity rests on its user agent alone.
 - I count requests, not visitors.
 - Vendor range lists change. These checks hold for the lists I saved on 2026-11-03.
-
-*Related: [The request log and the setup](#/writing/geo-agent-bench-setup) · [AI agents and websites: llms.txt and markdown in 60 runs](#/writing/geo-agent-bench) · [Signed requests](#/writing/geo-agent-bench-signatures)*

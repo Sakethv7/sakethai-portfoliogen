@@ -80,5 +80,3 @@ The pilot does not show that `llms.txt` is useless. It shows that for one agent 
 ## What I would do next
 
 The next steps were a larger site where a shortcut can pay off, harder tasks, and a second agent. The [Phase A follow-up](#/writing/geo-agent-bench-phase-a) added heavier pages, a local model and planted files. [Phase E](#/writing/geo-agent-bench-phase-e) tested a 101-page site.
-
-*Related: [SEO, AEO, GEO](#/writing/seo-aeo-geo) · [AI web traffic: agent identity, interceptors and security](#/writing/geo-interceptor)*

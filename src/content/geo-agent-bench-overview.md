@@ -49,20 +49,12 @@ Each finding has its number and its limit. I corrected findings 1, 4, 5 and 6 on
 
 The background reading is in two earlier notes: [SEO, AEO, GEO](#/writing/seo-aeo-geo) and [AI web traffic: agent identity, interceptors and security](#/writing/geo-interceptor).
 
-## What I would tell an engineer who builds for agents
-
-1. Put a shortcut in the visible page body. A fetch tool may drop the HTML head.
-2. Use absolute links in any markdown you serve to agents. My first version used relative links and answered 0 of 8 correctly.
-3. Check identity with more than the user agent name. Copying a name is common. A valid sign-in does not prove who is asking.
-4. Match runs by a host token, not by IP. One agent used three IPs in one probe.
-5. For a small local model, fix the harness before you blame the model.
-
 ## What it does not show
 
-- One agent family for most runs, and one run per cell in Phase E. When every run succeeds, the confidence intervals say little about the true success rate.
+- Small samples: mostly one agent family, and one run per cell in [Phase E](#/writing/geo-agent-bench-phase-e).
 - Search visibility. Every agent run started with the site's address. So no result here shows whether an AI search product finds, ranks or cites a site.
 - Marketing value. Whether markdown for agents raises citations needs a public, indexed site and weeks.
-- Serving different content by identity looks like cloaking, which means showing search engines different content than people see. Search engines penalize cloaking. I did not test how they treat this case.
+- Cloaking risk. I did not test how search engines treat content that changes with the visitor. See [Phase E](#/writing/geo-agent-bench-phase-e).
 
 ## How it connects to my day job
 

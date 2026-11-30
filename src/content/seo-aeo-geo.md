@@ -2,7 +2,7 @@
 
 For twenty years, a business won attention by ranking on a page of ten blue links. That page still exists. But more buyers now get one written answer instead, from Google's AI Overviews, ChatGPT, Perplexity, or Claude. Some buyers do not read an answer at all. They send an agent to compare options and book.
 
-Marketing teams use three names for the work this needs. This note defines each one, shows what the evidence says, and ends with what a business can actually do. The security side of the same change is in a companion note, [AI web traffic: agent identity, interceptors and security](#/writing/geo-interceptor).
+Marketing teams use three names for the work this needs. This note defines each one, shows what the evidence says, and ends with what a business can actually do.
 
 ## Three names, three goals
 

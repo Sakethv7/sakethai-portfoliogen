@@ -93,6 +93,4 @@ This is one model of each kind with three runs per cell. The helper tools and th
 
 ## What I did find
 
-Permission and identity are two checks. The spoofed agent and the unsigned agent read the orders page just like the signed one, because each had a valid token. The token says what an agent may read. It does not say who the agent is. The next note covers the signature check.
-
-*Related: [Signed requests](#/writing/geo-agent-bench-signatures) · [How I set up the test website](#/writing/geo-agent-bench-setup) · [Phase B and C results](#/writing/geo-agent-bench-phase-b-c)*
+Permission and identity are two checks. The spoofed agent and the unsigned agent read the orders page just like the signed one, because each had a valid token. The token says what an agent may read. It does not say who the agent is. The [signed requests note](#/writing/geo-agent-bench-signatures) covers the signature check.

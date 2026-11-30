@@ -4,7 +4,7 @@
 
 To be cited, a site has to let AI crawlers and agents read it. The same open door lets in visitors the business does not want: scrapers that ignore its rules, and clients that pretend to be someone else. So a business now has two jobs at the edge of its website. It must serve good agents well. It must also find out who each agent is, and what it wants, before it answers.
 
-The layer that does both jobs is often called a **GEO interceptor**. That name is informal. I found no product or standard that uses it. But several vendors describe the same layer, and this note uses their sources.
+The layer that does both jobs is often called a **GEO interceptor**. That name is informal. Several vendors describe the same layer, and this note uses their sources.
 
 ## Agents arrive in different forms
 

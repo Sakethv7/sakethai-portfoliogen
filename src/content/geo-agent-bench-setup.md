@@ -65,5 +65,3 @@ The `bot` host shows how fast scanners arrive. Its log starts at 20:02 UTC on 20
 - A one-process site is simple. If it crashes, everything stops. A restart brings it back.
 - Nine DNS names and four certificates are a lot to run for a test. They need one token that expires.
 - A new host per run means I cannot test what a cache does across runs.
-
-*Related: [Real crawlers on the plain and the AI site](#/writing/geo-agent-bench-crawlers) · [Agentic OAuth](#/writing/geo-agent-bench-oauth) · [Signed requests](#/writing/geo-agent-bench-signatures)*
