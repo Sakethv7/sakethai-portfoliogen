@@ -1,3 +1,5 @@
+# RAG evaluation: tracing scores to their jobs in a weekly review
+
 An evaluation dashboard for an AI assistant shows average scores for relevance, answer correctness and hallucination (made-up facts). In the setups I have seen, people look at it, and nothing changes.
 
 This note proposes a **retrieval quality review**: a short meeting every week. The people who own the assistant open the worst-scoring questions from the last seven days and decide what to fix. They work on real rows, not on a summary report.
@@ -10,7 +12,9 @@ Picture a new dataset that appears in the experiments view every day. Each one c
 
 It might be a scheduled notebook, a workflow in another repo, or a script on someone's account. A search of one codebase for the judge prompt, the metric names or the dataset name can come up empty. Each of those places is a normal way for an evaluation job to end up scattered.
 
-Observability means being able to see what a system did and why. This gap is different from the one in [RAG observability: finding the trace behind a bad answer](#/writing/traces-people-can-reach). There the trace exists but takes too long to reach. Here the scores exist, but nobody can say where the job that makes them lives. That causes three problems. Nobody can change a judge prompt they cannot find. Nobody can explain why a metric moved without knowing which judge version computed it. And nobody can trust a dataset when its source is unknown.
+Observability means being able to see what a system did and why. This gap is different from the one in [RAG observability: finding the trace behind a bad answer](#/writing/traces-people-can-reach). There the trace exists but takes too long to reach. Here the scores exist, but nobody can say where the job that makes them lives.
+
+That causes three problems. Nobody can change a judge prompt they cannot find. Nobody can explain why a metric moved without knowing which judge version computed it. And nobody can trust a dataset when its source is unknown.
 
 I think an evaluation pipeline needs the same basics as the system it measures: an owner, a location, a schedule, and a way to read what it did.
 

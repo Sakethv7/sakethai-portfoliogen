@@ -1,7 +1,5 @@
 # Coding agent memory: system logs compared with agent-written notes
 
-*Research note · Agent evaluation · Claude Code, Claude Haiku*
-
 Code, design docs and the full write-up: [github.com/Sakethv7/goal-contract-experiment](https://github.com/Sakethv7/goal-contract-experiment).
 
 ## The result

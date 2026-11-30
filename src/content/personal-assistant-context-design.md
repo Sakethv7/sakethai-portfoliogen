@@ -1,3 +1,5 @@
+# System design: a local assistant with context built from files
+
 Many chat assistants keep a growing message history and send it to the model again on every turn. I found that hard to debug, because the answer depends on a long history I can't easily see. I wanted a personal assistant where I can always point to the file that caused a wrong answer.
 
 This note covers a local-first assistant I'm building around that idea. It describes the design, where it came from, what it costs, and what I'm still working out.

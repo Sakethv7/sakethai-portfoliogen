@@ -1,3 +1,5 @@
+# RAG observability: finding the trace behind a bad answer
+
 When an AI assistant gives a bad answer, someone has to find out why. The record that shows why is called a trace. This note is about one practical measure: how long it takes to open that trace after someone reports the bad answer.
 
 In my experience, the usual path is slow. Someone asks an engineer, the engineer finds the timestamp, and then searches the logs. When the path takes ten minutes, people open traces during incidents and skip them on other days. I think the other days matter more, because one odd answer is often the first sign of a pattern.

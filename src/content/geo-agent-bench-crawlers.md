@@ -1,8 +1,8 @@
 # AI crawlers: visits to my two test websites
 
-*Research note · 2026-11-03 · from the request log of my own test website*
+I put two versions of a small fictional company site online. One is plain HTML. The other has the same pages plus an `llms.txt` file and a markdown copy of every page. I logged every request for 29 hours and 30 minutes, from 2026-11-02 22:00 UTC to 2026-11-04 03:27 UTC.
 
-I put two versions of a small fictional company site online. One is plain HTML. The other has the same pages plus an `llms.txt` file and a markdown copy of every page. I logged every request for 29 hours and 30 minutes, from 2026-11-02 22:00 UTC to 2026-11-04 03:27 UTC. The log holds 4,422 requests. This note covers the visitors that were not me. A crawler is a program that an AI company runs to collect web pages, for example to train or index. It is different from an agent, which visits a site to answer one user's question.
+The log holds 4,422 requests. This note covers the visitors that were not me. A crawler is a program that an AI company runs to collect web pages, for example to train or index. It is different from an agent, which visits a site to answer one user's question.
 
 ## The two sites
 

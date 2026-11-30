@@ -1,7 +1,5 @@
 # Search evaluation: DigUp file search, local OCR and code search
 
-*Technical report · Search evaluation · DigUp 0.6.1, LiteParse 2.21.2, OCRia-nano 1.0.0*
-
 ## Question and answer
 
 **Question:** for files that DigUp (a Mac app that searches files by meaning) misses, does adding LiteParse text change the rank of the expected page? LiteParse is an open-source parser from LlamaIndex. It was run with Tesseract (open-source OCR, text from images) and with OCRia-nano (a small LlamaIndex model).
@@ -10,7 +8,7 @@
 
 **Roles:** Claude, an AI coding assistant, wrote the questions and expected pages from the files, wrote the scripts, ran the stages and did the only page review. I approved the frozen set.
 
-DigUp is another developer's app. Code, results and corrections for the parsing test are in a trimmed public copy: [github.com/Sakethv7/DigUP-OCRn-io](https://github.com/Sakethv7/DigUP-OCRn-io). Four private test files and the raw search results are left out, so it cannot re-run the whole test. It does not include the later code search test described at the end, or the later checks dated 2026-11-30.
+DigUp is another developer's app. Code, results and corrections are in a trimmed public copy: [github.com/Sakethv7/DigUP-OCRn-io](https://github.com/Sakethv7/DigUP-OCRn-io). Four private test files and the raw search results are left out, so it cannot re-run the whole test. It also holds the code search test described at the end, with its saved results and a script that recounts the scores, and the later checks dated 2026-11-30.
 
 ## Method
 
@@ -143,6 +141,25 @@ Run a version 2 only with a real scan that DigUp misses. Freeze new questions, s
 | name | DigUp | 3/5 | 3/5 | 4/5 |
 | name | keyword | 1/5 | 1/5 | 3/5 |
 
+**Rank of the first correct lines, by question** (frozen run; "none" means not in the returned results):
+
+| Question | Type | DigUp | Keyword |
+| --- | --- | --- | --- |
+| Where do we check whether a request signature is genuine? | behaviour | 4 | none |
+| Where do we decide whether to block access to a protected page? | behaviour | 2 | none |
+| Where do we record each incoming request on the website? | behaviour | 6 | none |
+| Where do we check whether the agent's answer is correct? | behaviour | 8 | none |
+| Where do we compare what the agent said it did with what the website saw? | behaviour | none | none |
+| Where do we choose which version of the website a visitor gets? | behaviour | 2 | none |
+| Where do we stop a benchmark run from spending too much? | behaviour | none | 10 |
+| Where do we work out whether a visitor really is the crawler it says it is? | behaviour | 3 | none |
+| Where do we put hidden instructions in front of an agent to test if it obeys them? | behaviour | 10 | none |
+| Where is llms.txt generated and served? | name | 1 | none |
+| Where is identity_reference.json loaded? | name | 1 | 9 |
+| Where is identity_match set to unchecked? | name | 6 | 7 |
+| Where is the default-variant option of geobench serve defined? | name | 1 | 1 |
+| Where is tasks_large.yaml used? | name | none | 9 |
+
 A run with DigUp's relevance cutoff lowered (`--zgate -100`) gave the same top-1 and top-3 counts. Mean search time was about 0.9 s for DigUp and 0.01 s for keyword search. The two are not comparable, because DigUp starts a process per query and the keyword search runs inside the script.
 
 **Added after the run, outside the rule (2026-11-30):** saved DigUp lists name each file once. The keyword lists could repeat a file. The frozen keyword code was rerun, its top ten matched the saved lists, and then only the best stretch per file was kept.
@@ -159,6 +176,8 @@ For name questions, keyword top-10 line hits rose from 4/5 to 5/5. The frozen ve
 
 In the frozen lists, Markdown and HTML files filled 21 of 27 behaviour top-three places for DigUp and 24 for keyword search, and only source ranges were accepted.
 
-**Limits:** one author for questions, answers, baseline and scorer. A gap of 3 on 9 questions is not statistical proof. Accepted ranges may be incomplete. One DigUp hit overlaps only the start of its accepted range. Neither method was restricted to source files. The README, which the questions came from, was in the index. The results do not show an advantage over VS Code search or any effect on daily work.
+**Limits:** one author for questions, answers, baseline and scorer. A gap of 3 on 9 questions is not statistical proof. Accepted ranges may be incomplete. One DigUp hit overlaps only the start of its accepted range.
+
+Neither method was restricted to source files. The README, which the questions came from, was in the index. The results do not show an advantage over VS Code search or any effect on daily work.
 
 **Deviation:** before the freeze commit, the file holding the question fingerprint still named the question file that by then held the expected lines. The fingerprint matched the saved original. Only that filename was corrected.

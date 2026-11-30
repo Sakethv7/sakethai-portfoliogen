@@ -1,8 +1,6 @@
 # Local LLMs: Qwen model choice, memory and JSON output
 
-*Engineering note · 2026-10-28 · from Lekhni, my local meeting-notes app*
-
-> **In one paragraph.** I run Qwen models, open AI models from Alibaba, on my 16 GB Mac through Ollama. I started by looking for "the best model". I found that each step of a pipeline needs a model that fits in memory next to everything else, returns output the code can parse, and passes that step's checks. This note covers why I chose Qwen, a benchmark against Llama, Mistral and newer Qwen models, the GPU memory limit on a 16 GB Mac, the context-window setting that cost me 3.3 GiB, schema-constrained JSON, and how a model becomes the default.
+I run Qwen models, open AI models from Alibaba, on my 16 GB Mac through Ollama. I started by looking for "the best model". I found that each step of a pipeline needs a model that fits in memory next to everything else, returns output the code can parse, and passes that step's checks. This note covers why I chose Qwen, a benchmark against Llama, Mistral and newer Qwen models, the GPU memory limit on a 16 GB Mac, the context-window setting that cost me 3.3 GiB, schema-constrained JSON, and how a model becomes the default.
 
 ## The model calls in Lekhni
 
@@ -25,7 +23,9 @@ The constraint came first. Lekhni had to run free and keep recordings on the Mac
 
 Four properties of Qwen 3 fit the job, from the [release post](https://qwenlm.github.io/blog/qwen3/) and the [Qwen3-8B card](https://huggingface.co/Qwen/Qwen3-8B). The weights are open under Apache 2.0, so there is no API cost. The family has six dense sizes (0.6B to 32B), so a step can move to a smaller model without changing the runtime. `enable_thinking=False` stops the reasoning block, which notes do not need. And the 8B model reads 32,768 tokens natively, against my routine window of 16,384.
 
-On 2026-08-09 I ran Lekhni's eval fixtures on two local models with the same prompt version. `qwen2.5:7b` passed 39 of 48 runs (81%). It failed with no title, an "Action items" section on a meeting that had none, or a missing "Decisions" section. `qwen3:8b` passed 7 of 8 (88%). Qwen 2.5 was about three times faster, but its failures were ones a user would see. I made Qwen 3 the only supported local line that day. On the next two prompt versions it passed 15 of 15. A later version, run on 2026-10-29, failed 2 of 18 runs on one fixture, then passed 9 of 9 the next day. The run counts differ, so treat this as a direction. I have not run the same fixtures on a hosted model, so I cannot say the local model matches a hosted one.
+On 2026-08-09 I ran Lekhni's eval fixtures on two local models with the same prompt version. `qwen2.5:7b` passed 39 of 48 runs (81%). It failed with no title, an "Action items" section on a meeting that had none, or a missing "Decisions" section. `qwen3:8b` passed 7 of 8 (88%). Qwen 2.5 was about three times faster, but its failures were ones a user would see.
+
+I made Qwen 3 the only supported local line that day. On the next two prompt versions it passed 15 of 15. A later version, run on 2026-10-29, failed 2 of 18 runs on one fixture, then passed 9 of 9 the next day. The run counts differ, so treat this as a direction. I have not run the same fixtures on a hosted model, so I cannot say the local model matches a hosted one.
 
 ## Benchmark: Qwen against other local models (2026-10-28)
 
@@ -84,7 +84,9 @@ The fix was one shared window, `OLLAMA_NUM_CTX=16384`, with a step-up only for a
 
 Every JSON step (chunk extraction, pattern extraction, the privacy filter, repair) passes a schema in Ollama's [`format` field](https://docs.ollama.com/capabilities/structured-outputs). That removes malformed structure as a failure. It does not remove running out of tokens: if a chunk hits its output limit mid-object, the JSON is cut off. So each JSON call keeps one repair attempt on the same schema. This is also why the runtime mattered. My [Ollama versus MLX benchmark](#/writing/ollama-vs-mlx-benchmark) covers it.
 
-A candidate model becomes the default only after the evals show it holding up. `eval.py` re-runs five fixtures and checks fixed expectations by string match, not an LLM judge. It catches "the model stopped following instructions" and not "the summary got a bit worse". I chose that limit on purpose, because an uncalibrated judge gives confident labels I cannot trust. `compare_models.py` runs several setups side by side on the fixtures and on real long transcripts, writes the notes out for me to read, and offers to `ollama rm` the losers. Pass counts tell me a setup is safe. Reading the long notes tells me it is good.
+A candidate model becomes the default only after the evals show it holding up. `eval.py` re-runs five fixtures and checks fixed expectations by string match, not an LLM judge. It catches "the model stopped following instructions" and not "the summary got a bit worse". I chose that limit on purpose, because an uncalibrated judge gives confident labels I cannot trust.
+
+`compare_models.py` runs several setups side by side on the fixtures and on real long transcripts, writes the notes out for me to read, and offers to `ollama rm` the losers. Pass counts tell me a setup is safe. Reading the long notes tells me it is good.
 
 ## What I would tell someone starting
 

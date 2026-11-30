@@ -1,12 +1,14 @@
 # Local LLMs: Ollama and MLX benchmark on one Mac
 
-*Engineering note · 2026-10-29 · measured on my own Mac, mostly single runs*
+Lekhni, my local note-taking and meeting-summarizing app, runs a Qwen3-8B model through Ollama, a free program that runs AI models on a laptop. MLX, Apple's machine-learning framework, is often called faster on Apple Silicon. I tested both with the same model on the same Mac, in four rounds from September to October 2026. MLX writes 10 to 20% faster per token and uses less energy.
 
-> **In one paragraph.** Lekhni, my local note-taking and meeting-summarizing app, runs a Qwen3-8B model through Ollama, a free program that runs AI models on a laptop. MLX, Apple's machine-learning framework, is often called faster on Apple Silicon. I tested both with the same model on the same Mac, in four rounds from September to October 2026. MLX writes 10 to 20% faster per token and uses less energy. But MLX 4-bit dropped a deadline from a test note in 20 of 20 runs, and under a JSON schema some of its answers ran to the output cap and lost evidence. MLX 6-bit fixes the deadline but is slower per token and uses about 3 GB more memory. Lekhni stays on Ollama.
+But MLX 4-bit dropped a deadline from a test note in 20 of 20 runs, and under a JSON schema some of its answers ran to the output cap and lost evidence. MLX 6-bit fixes the deadline but is slower per token and uses about 3 GB more memory. Lekhni stays on Ollama.
 
 ## The question and the setup
 
-A runtime is the program that loads model weights and generates tokens. Ollama wraps llama.cpp and serves GGUF files. MLX is Apple's array framework, and `mlx-lm` runs language models on it. [LM Studio](https://lmstudio.ai/mlx) ships an engine for each kind of model. I ran those engines through [Bionic](https://9to5mac.com/2026/07/16/lm-studio-expands-beyond-chat-with-bionic-a-new-ai-agent-app-for-open-models/), the newer desktop app from the LM Studio team. Bionic served the model on a local port. From round 2 on, "LM Studio" in this note means that setup.
+A runtime is the program that loads model weights and generates tokens. Ollama wraps llama.cpp and serves GGUF files. MLX is Apple's array framework, and `mlx-lm` runs language models on it. [LM Studio](https://lmstudio.ai/mlx) ships an engine for each kind of model.
+
+I ran those engines through [Bionic](https://9to5mac.com/2026/07/16/lm-studio-expands-beyond-chat-with-bionic-a-new-ai-agent-app-for-open-models/), the newer desktop app from the LM Studio team. Bionic served the model on a local port. From round 2 on, "LM Studio" in this note means that setup.
 
 The claim was "MLX is faster on a Mac, so switch." My question was wider: **does the faster runtime give the same notes, in a format my code can trust, inside the memory I have?**
 
@@ -32,7 +34,9 @@ LM Studio was not installed, so I ran MLX through `mlx_lm.server`. LM Studio's [
 
 The memory row compares different things. Ollama reserves the cache for the whole 16,384-token window. MLX grows its cache with the prompt, so I report its peak. Part of the gap is a setting, not the runtime. My [other note](#/writing/choosing-local-qwen-models) has the arithmetic.
 
-MLX failed the `scratch_guided` fixture. The note dropped "on Thursday" from an action item. One failure in one run is thin evidence. Also, the [`mlx_lm.server` docs](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/SERVER.md) list no schema field. Ollama takes a JSON schema in its [`format` field](https://docs.ollama.com/capabilities/structured-outputs) and constrains output to it. Both gave valid JSON every time. On MLX nothing forced that, so it could break on another run.
+MLX failed the `scratch_guided` fixture. The note dropped "on Thursday" from an action item. One failure in one run is thin evidence. Also, the [`mlx_lm.server` docs](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/SERVER.md) list no schema field.
+
+Ollama takes a JSON schema in its [`format` field](https://docs.ollama.com/capabilities/structured-outputs) and constrains output to it. Both gave valid JSON every time. On MLX nothing forced that, so it could break on another run.
 
 ## Rounds 2 and 3: October 28, through LM Studio
 
@@ -57,7 +61,9 @@ LM Studio can run the same file with either engine, so every test below used LM 
 
 **Why the deadline dropped.** I ran `scratch_guided` 20 times per setup. MLX 4-bit dropped "Thursday" in 20 of 20 runs. MLX 6-bit and llama.cpp dropped it in 0 of 20. The model is the same, so the 4-bit rounding in MLX is the likely cause. I have not shown which part matters.
 
-**Why answers hit the cap.** The model fell into a repetition loop in the list of key terms. After 23 distinct terms, one answer cycled through the same 10 until the cap. The repair copied the loop. This happened only on LM Studio's chat route with MLX: 15 cut-offs in 18 calls. Sent on LM Studio's raw route, the way Lekhni sends it to Ollama, the prompt gave 0 cut-offs in 180 calls, 90 on each engine. Capping the term list at 15 items gave 0 in 18. A second cap on item length stalled MLX for about 30 minutes, so I do not use it.
+**Why answers hit the cap.** The model fell into a repetition loop in the list of key terms. After 23 distinct terms, one answer cycled through the same 10 until the cap. The repair copied the loop. This happened only on LM Studio's chat route with MLX: 15 cut-offs in 18 calls. Sent on LM Studio's raw route, the way Lekhni sends it to Ollama, the prompt gave 0 cut-offs in 180 calls, 90 on each engine.
+
+Capping the term list at 15 items gave 0 in 18. A second cap on item length stalled MLX for about 30 minutes, so I do not use it.
 
 **Heat and energy.** I measured chip power and thermal pressure with Apple's `powermetrics`. It needs root, so I ran it with `sudo` in my own Terminal. The test script itself never used sudo.
 
@@ -88,7 +94,9 @@ Both engines reached Heavy thermal pressure within 2 to 4 minutes. Under heat, l
 
 6-bit MLX finished sooner because it wrote shorter answers (6,346 tokens against 9,188), not because it wrote faster. It passed the Thursday check.
 
-**A short meeting, scored against Granola.** Most of my meetings are short. I ran a 14-minute meeting through both engines, 2 runs each, one call per run. I scored each note blind against Granola's own note for the meeting, which has 28 points. The engines tie. llama.cpp covered 11.5 and 10.0 points and MLX 6-bit covered 7.5 and 11.0. MLX's two runs differ from each other by more than the engines differ. Both miss most of what Granola caught. All 4 runs missed 9 points, including 3 of the 5 next steps, and all 4 failed my planted date check. Lekhni's notes were flat, with owners given only as "me" or "them". Granola groups by topic and names the owner of each action. So on a short meeting the prompt and note structure decide quality, not the runtime. That is the next thing to work on.
+**A short meeting, scored against Granola.** Most of my meetings are short. I ran a 14-minute meeting through both engines, 2 runs each, one call per run. I scored each note blind against Granola's own note for the meeting, which has 28 points. The engines tie. llama.cpp covered 11.5 and 10.0 points and MLX 6-bit covered 7.5 and 11.0. MLX's two runs differ from each other by more than the engines differ. Both miss most of what Granola caught.
+
+All 4 runs missed 9 points, including 3 of the 5 next steps, and all 4 failed my planted date check. Lekhni's notes were flat, with owners given only as "me" or "them". Granola groups by topic and names the owner of each action. So on a short meeting the prompt and note structure decide quality, not the runtime. That is the next thing to work on.
 
 ## The decision
 
@@ -98,13 +106,17 @@ Lekhni stays on Ollama with `qwen3:8b`. In order:
 2. **The deadline.** MLX 4-bit dropped "Thursday" in 20 of 20 runs. I think a dropped deadline is the worst kind of error here, because a user does not notice it until it causes a problem.
 3. **One server.** Switching needs a second model server and a new backend. Lekhni uses Ollama's streaming API and schema format. LM Studio's API differs, and its context size is fixed at load.
 
-The cut-off cause is no longer a reason, because the term cap fixes it. What I give up is 10 to 20% of writing speed and lower energy per token. That is small. This is a background job, so a minute or two changes nothing for the user, while a silent gap in a note can go unseen. The runtime was also never the main bottleneck. The hour-long talk took 9 to 16 minutes on either one. The better levers are chunking and note structure.
+The cut-off cause is no longer a reason, because the term cap fixes it. What I give up is 10 to 20% of writing speed and lower energy per token. That is small. This is a background job, so a minute or two changes nothing for the user, while a silent gap in a note can go unseen.
+
+The runtime was also never the main bottleneck. The hour-long talk took 9 to 16 minutes on either one. The better levers are chunking and note structure.
 
 **What would make me test MLX again:** a check that the 16% evidence gap is repeats and not content, or an MLX build that keeps the deadline at 4-bit.
 
 ## Limits and what I would change
 
-The power test has 3 runs per engine. The pipeline test has 1 run per setup. The short-meeting test has one meeting. Granola's note is a reference, not the truth. I did not check whether llama.cpp's 58 extra evidence items are content or repeats. The 356 count came from an earlier harness. I have not published raw result files for rounds 2 and 3 or for the power test. Ollama's total time moved from 22.1 to 15.7 minutes between two runs of the same recording, so one run is a direction, not a result.
+The power test has 3 runs per engine. The pipeline test has 1 run per setup. The short-meeting test has one meeting. Granola's note is a reference, not the truth.
+
+I did not check whether llama.cpp's 58 extra evidence items are content or repeats. The 356 count came from an earlier harness. I have not published raw result files for rounds 2 and 3 or for the power test. Ollama's total time moved from 22.1 to 15.7 minutes between two runs of the same recording, so one run is a direction, not a result.
 
 Next time I would save the text of every cut-off answer, which would have found the cause a day sooner. I would read system-wide memory from round 1, as I did in round 4, not process memory. And I would run each long recording more than once.
 

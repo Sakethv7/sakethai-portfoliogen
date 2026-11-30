@@ -2,7 +2,9 @@
 
 Teams often frame the database choice as "old SQL" against "modern NoSQL". I think a more useful frame is three questions. How will the application read and write the data? How consistent must it be? And where should the hard work happen?
 
-A NoSQL database, such as Amazon's DynamoDB, stores records by key and lets each record change shape over time. It does not ask for a fixed table design up front. That can make it look as if no data model is needed. In my work on the data behind a production AI system, the modeling work did not go away. It moved to the data pipeline and the reports. For that kind of system I ask three things. What must happen while the user waits? What can happen later in a pipeline? And what records will let us explain a bad outcome?
+A NoSQL database, such as Amazon's DynamoDB, stores records by key and lets each record change shape over time. It does not ask for a fixed table design up front. That can make it look as if no data model is needed. In my work on the data behind a production AI system, the modeling work did not go away. It moved to the data pipeline and the reports.
+
+For that kind of system I ask three things. What must happen while the user waits? What can happen later in a pipeline? And what records will let us explain a bad outcome?
 
 ## Choosing between relational and NoSQL stores
 

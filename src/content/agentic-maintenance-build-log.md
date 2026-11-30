@@ -1,3 +1,5 @@
+# Predictive maintenance: AI agents tested on public data
+
 I'm building a system that watches industrial machines, spots a developing fault, and takes the first steps of the response by itself. This is a build log of the concepts behind it, how I got here, and what I am doing with it. I will also say plainly what I have not proven.
 
 ## How I came up with it
@@ -14,7 +16,9 @@ An alarm tells you something is wrong. A person then has to look at it, gather c
 
 **Vibration over temperature.** A rotating machine has a repeatable vibration pattern tied to its speed, load and shape. Faults change that pattern in known ways. The usual argument is that temperature is a lagging signal. A bearing starts to fail well before it gets hot. Vibration changes earlier.
 
-**Summary numbers instead of raw samples.** An accelerometer (a sensor that measures vibration) produces tens of thousands of samples per second, and no model trains well on that directly. So I cut the signal into short windows and compute a few numbers per window and per axis. RMS measures overall energy. Crest factor is the peak divided by the RMS value, so a few sharp spikes raise it. Kurtosis measures how spiky the signal is, so impacts show up as high values. Every data source has to produce the same record shape, so the rest of the system never cares where a reading came from.
+**Summary numbers instead of raw samples.** An accelerometer (a sensor that measures vibration) produces tens of thousands of samples per second, and no model trains well on that directly. So I cut the signal into short windows and compute a few numbers per window and per axis. RMS measures overall energy.
+
+Crest factor is the peak divided by the RMS value, so a few sharp spikes raise it. Kurtosis measures how spiky the signal is, so impacts show up as high values. Every data source has to produce the same record shape, so the rest of the system never cares where a reading came from.
 
 **Two-layer detection.** A z-score check against normal readings catches obvious outliers directly. Anything less clear goes to an Isolation Forest. That model needs no labeled fault data. It learns what normal looks like and flags readings that are easy to separate from it. The z-score layer also tells me which feature drifted, so a flag is explainable.
 
@@ -27,7 +31,9 @@ An alarm tells you something is wrong. A person then has to look at it, gather c
 | Post-maintenance validator | When an incident is marked resolved | Watches the next readings against the pre-fault baseline, then checks whether the fix worked and escalates again if it did not. |
 | Shift summary | End of each shift | Writes a plain-language report for a floor supervisor. |
 
-**Keep the model off the sensor.** The microcontroller on the machine only samples, computes cheap features and sends packets. The agents run on a gateway beside the line, such as a small computer. A plant-level layer would handle fleet memory and summaries. This is also why I use a small local model. My assumption is that a factory would not want its data leaving the building, and I haven't checked that either. A local model also removes per-query cost.
+**Keep the model off the sensor.** The microcontroller on the machine only samples, computes cheap features and sends packets. The agents run on a gateway beside the line, such as a small computer. A plant-level layer would handle fleet memory and summaries.
+
+This is also why I use a small local model. My assumption is that a factory would not want its data leaving the building, and I haven't checked that either. A local model also removes per-query cost.
 
 ## What exists today
 

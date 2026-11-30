@@ -1,3 +1,5 @@
+# System design: Lekhni, a local meeting-notes app
+
 Lekhni (लेखनी, "pen") is my meeting-notes app for the Mac. It records a call, writes a transcript and turns it into notes, all on my own laptop. I record many talks, calls and study sessions. For a long time I turned them into transcripts and then did nothing with them, because a transcript records what was said, not what I learned. This note covers the system design: the parts, the data flow, how it fails, and what I gave up.
 
 ## Where it came from
@@ -22,7 +24,9 @@ It does not need accounts, sync between devices, or more than one user.
 
 **Two-process desktop app on one machine.** That sits between a single-process tool and a multi-service app.
 
-It is two processes because the capture code is Swift. It has to run inside an app bundle to hold the macOS audio permissions. The notes pipeline is Python. Merging them would mean embedding Python in the Swift app or rewriting generation in Swift. Neither would change what I see day to day. An earlier version ran capture as a separate third process, and I moved away from that. Two processes is the smallest number that fits these constraints.
+It is two processes because the capture code is Swift. It has to run inside an app bundle to hold the macOS audio permissions. The notes pipeline is Python. Merging them would mean embedding Python in the Swift app or rewriting generation in Swift.
+
+Neither would change what I see day to day. An earlier version ran capture as a separate third process, and I moved away from that. Two processes is the smallest number that fits these constraints.
 
 ## The parts
 
@@ -44,7 +48,9 @@ It is two processes because the capture code is Swift. It has to run inside an a
 
 *Caption: the two processes never share memory. They share a folder on disk and one HTTP call that says "the transcript is ready".*
 
-**Capture (Swift).** Microphone audio comes from the default input. Audio from the other side of a call comes from a macOS process tap. This is a Core Audio feature that gives an app a copy of what other apps are playing. That avoids installing a virtual audio driver. Transcription runs on the device with Parakeet, a speech model I run through a Core ML port. My design notes put it at about 20 seconds per hour of audio. The capture code started as [Quill](https://github.com/digimata/quill), an MIT-licensed recorder. At first I used Quill as a separate menu-bar app and did not build a recorder, because that would have taken months to solve problems Quill had already solved. Then switching between the two apps slowed me down. On 2026-09-23 I vendored Quill's capture code (copied it into my app) under its MIT license.
+**Capture (Swift).** Microphone audio comes from the default input. Audio from the other side of a call comes from a macOS process tap. This is a Core Audio feature that gives an app a copy of what other apps are playing. That avoids installing a virtual audio driver.
+
+Transcription runs on the device with Parakeet, a speech model I run through a Core ML port. My design notes put it at about 20 seconds per hour of audio. The capture code started as [Quill](https://github.com/digimata/quill), an MIT-licensed recorder. At first I used Quill as a separate menu-bar app and did not build a recorder, because that would have taken months to solve problems Quill had already solved. Then switching between the two apps slowed me down. On 2026-09-23 I vendored Quill's capture code (copied it into my app) under its MIT license.
 
 **The session folder.** Every input becomes a folder: audio, a transcript, my scratch notes, the generated notes, and a few marker files. This folder is the contract between the two processes and the source of truth. The SQLite database is a mirror for browsing, stats, and traces. It can be rebuilt from the folders at any time.
 

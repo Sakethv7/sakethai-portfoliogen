@@ -28,7 +28,9 @@ The **user-agent string** is a line of text that the client chooses. Any scraper
 
 The scale is large. TollBit, which tracks AI bots across publisher sites, reports more than 22 billion AI bot scrapes in the first half of 2026. It reports more than 1.9 billion that "bypassed or ignored robots.txt instructions set by publishers" ([TollBit](https://tollbit.com/)). That is about 9% of the scrapes it detected.
 
-Cloudflare, a company whose network sits in front of many websites, also describes a case of a client that hid its name. In August 2025 it said Perplexity changed to a generic Chrome user agent when its declared bots were blocked. It said the requests came from IP addresses outside Perplexity's published ranges, and that they rotated. Cloudflare tested this on new domains with a robots.txt that disallowed all bots. As a control, ChatGPT-User fetched robots.txt and stopped ([Cloudflare, 4 Aug 2025](https://blog.cloudflare.com/perplexity-is-using-stealth-undeclared-crawlers-to-evade-website-no-crawl-directives/)). These are Cloudflare's claims. I found no reply from Perplexity.
+Cloudflare, a company whose network sits in front of many websites, also describes a case of a client that hid its name. In August 2025 it said Perplexity changed to a generic Chrome user agent when its declared bots were blocked. It said the requests came from IP addresses outside Perplexity's published ranges, and that they rotated.
+
+Cloudflare tested this on new domains with a robots.txt that disallowed all bots. As a control, ChatGPT-User fetched robots.txt and stopped ([Cloudflare, 4 Aug 2025](https://blog.cloudflare.com/perplexity-is-using-stealth-undeclared-crawlers-to-evade-website-no-crawl-directives/)). These are Cloudflare's claims. I found no reply from Perplexity.
 
 Three methods give real evidence of identity:
 
@@ -60,7 +62,9 @@ request arrives
 
 **2. Classify.** Map each known agent to one of HUMAN's three classes. One operator can appear in all three, so the class comes from the agent, not the company.
 
-**3. Decide.** A verified retrieval bot gets the readable agent view, as Scrunch and Adobe do. An acting agent gets routed to a structured API, such as an MCP server. A training crawler may get a 402 and a price, as with Cloudflare. An unknown client that ignores robots.txt gets rate-limited or blocked. The policy can also differ by path. HUMAN's example is to let a scraper learn from marketing content but not from pricing pages.
+**3. Decide.** A verified retrieval bot gets the readable agent view, as Scrunch and Adobe do. An acting agent gets routed to a structured API, such as an MCP server.
+
+A training crawler may get a 402 and a price, as with Cloudflare. An unknown client that ignores robots.txt gets rate-limited or blocked. The policy can also differ by path. HUMAN's example is to let a scraper learn from marketing content but not from pricing pages.
 
 The same order exists for agents that call tools. In Amazon Bedrock AgentCore Gateway, a request interceptor runs before the fixed policy check ([AWS, 1 Jun 2026](https://aws.amazon.com/blogs/machine-learning/secure-ai-agents-with-policy-and-lambda-interceptors-in-amazon-bedrock-agentcore-gateway/)). A GEO interceptor applies that order to inbound traffic: dynamic checks first, then a declared policy.
 
@@ -70,7 +74,9 @@ The same order exists for agents that call tools. In Amazon Bedrock AgentCore Ga
 
 Serving a different version to bots has a known risk. Google's spam policies define **cloaking** as "presenting different content to users and search engines with the intent to manipulate search rankings." One of Google's examples is inserting text or keywords into a page only when the requesting user agent is a search engine ([Google spam policies](https://developers.google.com/search/docs/essentials/spam-policies)).
 
-Adobe says its service sends optimized HTML only to AI agents, with no effect on human visitors or SEO bots ([Adobe docs](https://experienceleague.adobe.com/en/docs/llm-optimizer/using/resources/optimize-at-edge/overview)). Scrunch says human visitors see the site as it is. An earlier version of this note also said Scrunch does not route Googlebot or Bingbot. I could not confirm that on its current pages. *My reading:* the safe rule is to change the format, not the meaning. The agent view can drop scripts, menus, and layout. It should not say anything the human page does not say.
+Adobe says its service sends optimized HTML only to AI agents, with no effect on human visitors or SEO bots ([Adobe docs](https://experienceleague.adobe.com/en/docs/llm-optimizer/using/resources/optimize-at-edge/overview)). Scrunch says human visitors see the site as it is. An earlier version of this note also said Scrunch does not route Googlebot or Bingbot. I could not confirm that on its current pages.
+
+*My reading:* the safe rule is to change the format, not the meaning. The agent view can drop scripts, menus, and layout. It should not say anything the human page does not say.
 
 ## Two common pieces of interceptor advice
 
@@ -80,7 +86,9 @@ Adobe says its service sends optimized HTML only to AI agents, with no effect on
 
 ## Where version and safety checks stop
 
-A site can check what a client **declares**, such as a version number against a list of unsafe versions. It can check **behavior**: request rates, paths outside robots.txt, or form inputs shaped like prompt injection. It cannot see **inside** the client. It cannot know which local model runs on a laptop, or whether that model is patched. An agent in a browser extension, like the NEC example, may declare nothing. So an edge "vulnerability report" covers declared versions and observed behavior. It is not a security audit of the visitor.
+A site can check what a client **declares**, such as a version number against a list of unsafe versions. It can check **behavior**: request rates, paths outside robots.txt, or form inputs shaped like prompt injection. It cannot see **inside** the client. It cannot know which local model runs on a laptop, or whether that model is patched.
+
+An agent in a browser extension, like the NEC example, may declare nothing. So an edge "vulnerability report" covers declared versions and observed behavior. It is not a security audit of the visitor.
 
 The same limit applies to regulations. The interceptor can enforce the business's published terms and log evidence. Whether an agent's use breaks a specific law is a legal question. The logs support it and do not answer it.
 

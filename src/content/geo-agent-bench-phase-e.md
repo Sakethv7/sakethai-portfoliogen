@@ -1,8 +1,10 @@
 # AI agents and websites: markdown and clean HTML on 101 pages
 
-*Research build log · 2026-11-04 · my own test site and my own runs*
+The [first pilot](#/writing/geo-agent-bench) ended at a ceiling. The site had 9 pages, and Claude answered every question correctly with or without shortcuts. In Phase E I built a site of 101 short pages in three versions. One is plain HTML. One follows the style of the payments company Stripe's developer docs, with `llms.txt` and markdown copies.
 
-> **In one paragraph.** The [first pilot](#/writing/geo-agent-bench) ended at a ceiling. The site had 9 pages, and Claude answered every question correctly with or without shortcuts. In Phase E I built a site of 101 short pages in three versions. One is plain HTML. One follows the style of the payments company Stripe's developer docs, with `llms.txt` and markdown copies. In the third, the site itself sends markdown to a verified agent. I call that server step an interceptor. I ran 24 initial cells, then reran the 8 interceptor cells after fixing a link bug: 32 runs total. The plain and `llms.txt` versions each missed one task after running out of fetch allowance. The interceptor version initially answered 0 of 8 correctly, then answered 8 of 8 after the fix. It used about one third of the input tokens of the plain version. A later follow-up found nearly the same saving from HTML with the banner, menu and footer removed. This is one agent and one observation per final cell. It shows a direction, not a measured size.
+In the third, the site itself sends markdown to a verified agent. I call that server step an interceptor. I ran 24 initial cells, then reran the 8 interceptor cells after fixing a link bug: 32 runs total. The plain and `llms.txt` versions each missed one task after running out of fetch allowance. The interceptor version initially answered 0 of 8 correctly, then answered 8 of 8 after the fix.
+
+It used about one third of the input tokens of the plain version. A later follow-up found nearly the same saving from HTML with the banner, menu and footer removed. This is one agent and one observation per final cell. It shows a direction, not a measured size.
 
 ## Why a bigger site
 
@@ -34,7 +36,9 @@ I ran 24 runs first: 3 versions, 8 tasks, one run each. I wrote my hypotheses be
 | `ai-l` | 7 of 8 | 4.9 | 608 KB | 133k |
 | `geo-l` | **0 of 8** | 1.0 | 0.4 KB | 44k |
 
-**The 0 of 8 was my bug.** The interceptor sent the home page as markdown. The links in that markdown were relative paths ending in `.md`. Claude's fetch tool follows only URLs that it has already seen. It gave the agent no way to fetch `/products.md`. The server log shows no request after the home page. The agent tried several spellings and answered "Unknown". On `ai-l` the same links worked because the agent met them inside an HTML page that the tool converted first.
+**The 0 of 8 was my bug.** The interceptor sent the home page as markdown. The links in that markdown were relative paths ending in `.md`. Claude's fetch tool follows only URLs that it has already seen.
+
+It gave the agent no way to fetch `/products.md`. The server log shows no request after the home page. The agent tried several spellings and answered "Unknown". On `ai-l` the same links worked because the agent met them inside an HTML page that the tool converted first.
 
 The links were also wrong for the design. The agent should stay on the normal page URLs, and the interceptor should answer each one. I changed the markdown so its links are absolute HTML addresses with the run's host. I also removed every `.md` URL from `geo-l`. Before the fix a stranger could fetch `/products.md` on that site, which was an unplanned shortcut. After the fix it gives 404.
 

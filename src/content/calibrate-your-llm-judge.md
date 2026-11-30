@@ -1,3 +1,5 @@
+# LLM evaluation: checking an LLM judge against human labels
+
 Many teams use one AI model to grade the answers of another. The grader is called an LLM judge. It reads a question, the passages the assistant found and the answer, then gives a score for relevance, correctness or hallucination (a made-up fact). Dashboards, regression tests and weekly reviews then use those scores as if they were measurements.
 
 A judge is a model with a prompt, so it can be wrong in the same way again and again. If nobody checks it against people, its scores can point a team to the wrong fix. I think that is worse than having no score, because the numbers look certain.
@@ -8,11 +10,15 @@ Several of my other notes say "spot-check the judge against human labels." This 
 
 You want to know how often the judge agrees with a person whose judgment you trust. There are at least three ways to measure that.
 
-**Raw agreement.** The share of cases where judge and human give the same label. It is easy to compute, but it can look good when the judge is bad. Hamel Husain gives the standard example. He is a machine learning engineer, formerly at GitHub and Airbnb, who now teaches a course on AI evaluation. The example is in his [guide to LLM judges](https://hamel.dev/blog/posts/llm-judge/index.html). If only 5% of answers are bad, a judge that says "pass" every time agrees with the human 95% of the time and catches nothing. Hallucination is exactly this kind of metric. Most answers are fine, so a lazy judge looks accurate.
+**Raw agreement.** The share of cases where judge and human give the same label. It is easy to compute, but it can look good when the judge is bad.
+
+Hamel Husain gives the standard example. He is a machine learning engineer, formerly at GitHub and Airbnb, who now teaches a course on AI evaluation. The example is in his [guide to LLM judges](https://hamel.dev/blog/posts/llm-judge/index.html). If only 5% of answers are bad, a judge that says "pass" every time agrees with the human 95% of the time and catches nothing. Hallucination is exactly this kind of metric. Most answers are fine, so a lazy judge looks accurate.
 
 **True positive and true negative rates.** Husain's fix is to report two numbers. How many of the human-labeled failures did the judge catch? How many of the human-labeled passes did it correctly pass? A judge needs to be good at both. The first tells you whether you can trust it to find problems. The second tells you whether it will flood you with false alarms.
 
-**Cohen's kappa.** This is agreement adjusted for the agreement you would get by chance. Zero means no better than chance, and one means perfect. Eugene Yan, an applied scientist who led LLM work at Amazon and now works at Anthropic, wrote a [survey of LLM evaluators](https://eugeneyan.com/writing/llm-evaluators/). It collects kappa values from several studies, and they vary a lot by task. On MT-Bench, human-human kappa was 0.81 and GPT-4 against humans was 0.85. On a TriviaQA grading task, human-human kappa was 0.97, while GPT-4 reached 0.84 and Llama-3-70B 0.79. On search relevance judgments, human-LLM kappa fell between 0.3 and 0.5, which is only fair agreement.
+**Cohen's kappa.** This is agreement adjusted for the agreement you would get by chance. Zero means no better than chance, and one means perfect. Eugene Yan, an applied scientist who led LLM work at Amazon and now works at Anthropic, wrote a [survey of LLM evaluators](https://eugeneyan.com/writing/llm-evaluators/). It collects kappa values from several studies, and they vary a lot by task.
+
+On MT-Bench, human-human kappa was 0.81 and GPT-4 against humans was 0.85. On a TriviaQA grading task, human-human kappa was 0.97, while GPT-4 reached 0.84 and Llama-3-70B 0.79. On search relevance judgments, human-LLM kappa fell between 0.3 and 0.5, which is only fair agreement.
 
 So judges can match people on some tasks and fall well short on others. Relevance judging looks like the hard case, and relevance is the first thing a retrieval review scores. The good numbers from other tasks may not apply to yours, so measure your own.
 
@@ -44,7 +50,9 @@ Those tests are about comparing two answers, and many retrieval scores grade one
 
 Published advice does not agree here.
 
-Husain argues for binary pass or fail. His reasoning is that a binary choice forces everyone to decide what matters, and it makes the true positive and negative rates clean. Databricks, a data and AI platform company, prefers low-precision integer scales such as 0 to 3 over both binary and wide ranges like 0 to 100. It says so in its [best practices for RAG evaluation](https://databricks.com/blog/LLM-auto-eval-best-practices-RAG). They report that this kept human and judge rankings consistent and made the grades easier to explain. They also write out a rubric with an example for each score. With a GPT-4 judge they saw above 80% agreement with humans on correctness and readability, and above 95% when a one-point difference was allowed.
+Husain argues for binary pass or fail. His reasoning is that a binary choice forces everyone to decide what matters, and it makes the true positive and negative rates clean.
+
+Databricks, a data and AI platform company, prefers low-precision integer scales such as 0 to 3 over both binary and wide ranges like 0 to 100. It says so in its [best practices for RAG evaluation](https://databricks.com/blog/LLM-auto-eval-best-practices-RAG). They report that this kept human and judge rankings consistent and made the grades easier to explain. They also write out a rubric with an example for each score. With a GPT-4 judge they saw above 80% agreement with humans on correctness and readability, and above 95% when a one-point difference was allowed.
 
 Both can be right for their setting. My own reading is to start binary for failure types like hallucination, where you want a clear alarm. Use a short integer scale where grades matter, such as relevance. Either way, write an example for each score. Then let your labeled set decide.
 

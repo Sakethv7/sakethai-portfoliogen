@@ -1,3 +1,5 @@
+# LLM evaluation: ground-truth sets and regression tests
+
 Teams change the instructions (the prompt) of an AI assistant often. One change makes one answer better. A week later, someone sees that another answer got worse, and nobody can say which change caused it. After ten changes, nobody remembers what the assistant used to get right.
 
 A ground-truth set and a regression test help with this. The ground-truth set is a fixed list of questions, each with a known good answer. The regression test runs the assistant on that list after every change and reports which answers changed. Then a team can compare quality across weeks with a number, instead of with an impression.
@@ -18,13 +20,17 @@ One side effect: an eval at 100% still catches regressions, but it gives no sign
 
 Start from real failures, not from invented questions.
 
-Anthropic's advice is that 20 to 50 simple tasks drawn from real failures is a good start. The reason is that early changes have large effects and small samples are enough. Draw them from the manual checks you already run, and from your bug tracker and support queue. Langfuse, a company that makes an open-source tool for LLM tracing and evaluation, has a guide on [golden datasets](https://langfuse.com/resources/engineering/golden-dataset-evaluation) that says the same. Use production traces as the primary source. Add a flagged trace while the failure is still fresh. For this system, a thumbs-down with its trace ID is the natural feed. It connects to the [trace plumbing](#/writing/traces-people-can-reach).
+Anthropic's advice is that 20 to 50 simple tasks drawn from real failures is a good start. The reason is that early changes have large effects and small samples are enough. Draw them from the manual checks you already run, and from your bug tracker and support queue. Langfuse, a company that makes an open-source tool for LLM tracing and evaluation, has a guide on [golden datasets](https://langfuse.com/resources/engineering/golden-dataset-evaluation) that says the same.
+
+Use production traces as the primary source. Add a flagged trace while the failure is still fresh. For this system, a thumbs-down with its trace ID is the natural feed. It connects to the [trace plumbing](#/writing/traces-people-can-reach).
 
 Hamel Husain adds the step before that in his [evals FAQ](https://hamel.dev/blog/posts/evals-faq/). He is a machine learning engineer, formerly at GitHub and Airbnb, who now teaches a course on AI evaluation. Read about 100 real traces, write notes on what went wrong, group them into failure modes, and count them. That tells you what to test. He recommends real traces over synthetic data, and notes that synthetic data cannot tell you how common a problem is in real use.
 
 ### What synthetic questions miss
 
-Generating questions from your documents is fast, and it helps fill coverage gaps. It also drifts from reality. A 2026 study, [Beyond Benchmark Scores](https://arxiv.org/abs/2609.14579), compared 1,851 synthetic questions with 322 real ones for a university information system. Synthetic queries averaged 15.7 words and real ones 6.8. Synthetic questions touched 165 distinct source documents, while real ones touched only 53. Setups that looked strong on the synthetic set dropped on the real queries. This is one system, so treat it as an example of the gap and not a universal rate.
+Generating questions from your documents is fast, and it helps fill coverage gaps. It also drifts from reality. A 2026 study, [Beyond Benchmark Scores](https://arxiv.org/abs/2609.14579), compared 1,851 synthetic questions with 322 real ones for a university information system. Synthetic queries averaged 15.7 words and real ones 6.8.
+
+Synthetic questions touched 165 distinct source documents, while real ones touched only 53. Setups that looked strong on the synthetic set dropped on the real queries. This is one system, so treat it as an example of the gap and not a universal rate.
 
 The practical rule: use synthetic questions to cover what you haven't seen, and review them as carefully as real ones. Don't use them as your only measure of how the system does on real traffic.
 
