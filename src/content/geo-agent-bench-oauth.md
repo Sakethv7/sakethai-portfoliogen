@@ -82,7 +82,7 @@ Qwen never requested the link in the 401. It guessed common names instead, `/aut
 
 This is one model of each kind with three runs per cell. The helper tools and the prompt are part of the result. In these runs, the difference between the two models came from finding and using the link in the 401. The site behaved the same for both.
 
-*Corrected on 2026-11-30: my request counts included one check request that my runner sent before each run. The rebuilt tables are not yet in the public repository.*
+*Corrected on 2026-11-30: my request counts included one check request that my runner sent before each run. The rebuilt tables are in the [public repository](https://github.com/Sakethv7/geo-agent-bench/tree/main/reports).*
 
 ## What these runs do not show
 
