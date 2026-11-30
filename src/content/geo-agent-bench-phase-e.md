@@ -24,7 +24,7 @@ On a 9-page site an agent needs 2 to 4 fetches. A shortcut can save at most one 
 
 ## What happened
 
-> **Corrected on 2026-11-30.** My runner sent one check request before each run, and my parser counted it as the agent's. The byte, index fetch and `llms.txt` figures below are rebuilt without it. Correct answers, tokens and times did not change. The rebuilt tables are not yet in the public repository.
+> **Corrected on 2026-11-30.** My runner sent one check request before each run, and my parser counted it as the agent's. The byte, index fetch and `llms.txt` figures below are rebuilt without it. Correct answers, tokens and times did not change. The rebuilt tables are in the [public repository](https://github.com/Sakethv7/geo-agent-bench/tree/main/reports).
 
 I ran 24 runs first: 3 versions, 8 tasks, one run each. I wrote my hypotheses before the runs.
 
@@ -68,7 +68,7 @@ I tested that guess later. A one-page probe showed that the tool drops scripts a
 | `clean-l`, HTML without banner, menu and footer | 12 of 12 | 42.3k | 6.0 |
 | `geo-l`, markdown | 12 of 12 | 40.0k | 5.9 |
 
-For this fetch tool, removing the page clutter gave almost the whole token saving of markdown. The full-HTML runs also fetched about twice as many pages. I think the extra menu and footer links caused that, but I have not tested it. This is one agent, one tool, 4 tasks and 3 runs per cell. One of the 36 runs may have used a cached page. This follow-up is not yet in the public repository.
+For this fetch tool, removing the page clutter gave almost the whole token saving of markdown. The full-HTML runs also fetched about twice as many pages. I think the extra menu and footer links caused that, but I have not tested it. This is one agent, one tool, 4 tasks and 3 runs per cell. One of the 36 runs may have used a cached page. The [follow-up result tables](https://github.com/Sakethv7/geo-agent-bench/tree/main/reports/clean-tasks) are public.
 
 ## A rule for any site that serves markdown to agents
 
