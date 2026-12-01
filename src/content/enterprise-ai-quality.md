@@ -4,7 +4,7 @@
 
 A large company runs an AI assistant that answers employee questions from its internal articles. About 140,000 employees can use it. It is a RAG system: it searches the articles first, then writes an answer from what it found. I built the data and evaluation work around it.
 
-I connect what users asked, what the assistant did, and what happened next, such as a support case or a chat with a live agent. So when an answer is bad, I can show which step failed: the search, the topic label, missing content, the routing, or the handoff to a person. Fixes guided by this analysis raised response and containment rates by 10 percentage points. Correcting the topic labels raised three resolution measures by 3 to 5% each.
+I connect what users asked, what the assistant did, and what happened next, such as a support case or a chat with a live agent. So when an answer is bad, I can show which step failed: the search, the topic label, missing content, the routing, or the handoff to a person. Fixes guided by this analysis raised response and containment rates by 10 percentage points. Correcting the topic labels raised three resolution measures by 3 to 5 percentage points each.
 
 ## System flow
 
@@ -72,7 +72,7 @@ DynamoDB interaction events + API payloads + support-intake events
   -> business-operations and leadership review
 ```
 
-This design affects both correctness and cost. In DynamoDB, a Scan reads every item and pays for each read, even for rows a later filter throws away. So I set explicit limits for scan concurrency, page size, retry backoff, throttling and refresh freshness. A reporting copy, or an incremental watermark that reads only new rows, is safer than running more scans in parallel. At the metric layer, each number has a defined grain (what one row stands for) and a source path. So a business stakeholder can question a KPI and still see the evidence behind it.
+This design affects both correctness and cost. Section 6 covers the cost of reading DynamoDB. At the metric layer, each number has a defined grain (what one row stands for) and a source path. So a business stakeholder can question a KPI and still see the evidence behind it.
 
 ### 5. Operational storage and analytics storage
 
@@ -82,9 +82,9 @@ DynamoDB, a NoSQL database, stores the interaction events, whose fields arrive a
 
 For the DynamoDB write audit, I kept the application timestamps apart from the database operations: `PutItem` for the first record and `UpdateItem` for a later save or status change. So nobody could present a request timestamp as proof of when the database saved the record. An audit that holds up needs the matching API event time, plus the retries, failures and throttling.
 
-For reporting, I treated a full Scan as a limited batch job, not as a free query. A full Scan can read a large table before any filter reduces it. The safer design is an incremental watermark. The job reads the last successful timestamp, pulls newer rows, checks and appends them, and moves the watermark forward only after a successful run.
+For reporting, I treated a full Scan as a limited batch job, not as a free query. A Scan reads every item and pays for each read, even for rows a later filter throws away. So I set explicit limits for scan concurrency, page size, retry backoff, throttling and refresh freshness. The safer design is an incremental watermark. The job reads the last successful timestamp, pulls newer rows, checks and appends them, and moves the watermark forward only after a successful run.
 
-Splitting the work, limiting parallel workers, retrying with backoff and watching read throttling can reduce the load. They do not make an unlimited Scan cheap. I aimed for a predictable refresh cost and fresh dashboards, not for the most parallel workers.
+Splitting the work and these limits can reduce the load. They do not make an unlimited Scan cheap. I aimed for a predictable refresh cost and fresh dashboards, not for the most parallel workers.
 
 ### 7. Access, safety, and per-organization views
 
@@ -104,7 +104,7 @@ These are results I can share. Each came from work I did with other teams, and I
 
 **Missing content.** I scored a sample of one day's answers for relevance, correctness, and hallucination, using the judge pipeline and Arize Phoenix. Splitting the scores by question topic showed gaps in the FAQ coverage for a few HR, payroll, and expense topics. We added content for those topics. We also improved response formatting, article relevance, retrieval quality, and the ground-truth articles. Response and containment rates rose by 10 percentage points.
 
-**Wrong topic labels.** The backend filed some questions under the wrong topic. That skewed the reports the team used to judge the assistant. I fixed the classification. Containment, query resolution, and deflection rates each rose by 3 to 5%.
+**Wrong topic labels.** The backend filed some questions under the wrong topic. That skewed the reports the team used to judge the assistant. I fixed the classification. Containment, query resolution, and deflection rates each rose by 3 to 5 percentage points.
 
 **Production support.** I triaged, reproduced, and debugged live problems using reporting data, backend data, and session traces. I worked with the development and testing teams to fix them. This included the support period right after an all-employee launch, which is often called hypercare. Over my time on the project I triaged, built, or managed 15 production bug fixes, 7 new features, and 12 reporting and cross-team tasks. I also built role-specific chatbots for a business unit that was separating from the parent company.
 

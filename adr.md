@@ -2143,7 +2143,7 @@ flowchart TD
 
 Caption: Grey exists today: the public experiment repo and the deploy step. Blue is new. Red is a failure path. Level 3 explainer: skipped. This change adds content and one record. It has no new flow, and level 2 shows each step and both failure paths.
 
-**Status:** Proposed 2026-11-21.
+**Status:** Accepted 2026-11-21 (proposed 2026-11-21, merged in pull request 11).
 
 **Context.** The goal-contract experiment finished with a clear result. A log that the system writes from the human's prompts kept every owner decision. Notes that the agent had to write itself scored 0.19 to 0.25. The repo is public at github.com/Sakethv7/goal-contract-experiment. The full write-up there is long and written as a lab record, with twelve scenarios and every deviation listed.
 
@@ -2187,7 +2187,7 @@ flowchart TD
 
 Caption: Grey exists today: the request and the deploy step. Blue is new. Red is a failure path. Level 3 explainer: skipped. This is a copy change with no new flow, and level 2 shows every step and both failure paths.
 
-**Status:** Proposed 2026-11-21.
+**Status:** Accepted 2026-11-21 (proposed 2026-11-21, merged in pull request 12).
 
 **Context.** Saketh read the notes and found them declarative. Lines such as "Without them, quality is a feeling" and titles such as "Traces nobody opens are not observability" read as slogans. Cited people appeared with no context ("Husain", "Shankar"). Openings assumed the reader knew terms such as RAG, grain or watermark. A non-engineer could not follow the first paragraph of several notes.
 
@@ -2274,7 +2274,7 @@ flowchart TD
 
 Caption: Grey exists today: the finished experiment and the deploy step. Blue is new. Red is a failure path. Level 3 explainer: [adr-066-digup-three-views.html](docs/visuals/adr-066-digup-three-views.html).
 
-**Status:** Proposed 2026-11-25.
+**Status:** Accepted 2026-11-27 (proposed 2026-11-25, merged in pull request 14).
 
 **Context.** I ran a frozen experiment on whether local OCR (OCRia-nano through LiteParse) improves DigUp, my local file search. DigUp alone passed 9 of 10 questions. The one failure was a dense table, and neither Tesseract nor OCRia-nano fixed it. Saketh wants three write-ups: a public one, an engineering case study and a technical report. He wants them on one page, switchable like bookmarks. The site is public. The experiment repo holds excerpts of private files.
 
