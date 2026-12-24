@@ -84,7 +84,7 @@ const Index = () => {
           <StackRow stack={item.stack} />
           {item.results && item.proofLink && <figure className="results-block">
             {/* On-site findings link to the case study section (ADR-061). An outside source keeps its file name. */}
-            <figcaption>{item.proofLink.to ? <Link to={item.proofLink.to}>From the seven findings <ArrowRight /></Link> : <a href={item.proofLink.href} target="_blank" rel="noreferrer">From FINDINGS.md <ExternalLink /></a>}</figcaption>
+            <figcaption>{item.proofLink.to ? <Link to={item.proofLink.to}>From the findings <ArrowRight /></Link> : <a href={item.proofLink.href} target="_blank" rel="noreferrer">From FINDINGS.md <ExternalLink /></a>}</figcaption>
             {/* Each line is "label   values". The label gets its own column so the values can wrap in a narrow card. */}
             <dl>{item.results.map((line) => { const [, label = line, value = ''] = line.match(/^(\S.*?)\s{2,}(.*)$/) ?? []; return <div key={line}><dt>{label}</dt><dd>{value}</dd></div>; })}</dl>
           </figure>}

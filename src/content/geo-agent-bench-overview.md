@@ -22,7 +22,7 @@ Advice on generative engine optimization (GEO) says to publish a version of a si
 - Qwen and Claude agent runs, public-log observations of Anthropic and OpenAI crawlers, and a separate OpenAI hosted-search probe. These are different kinds of evidence. They are not one comparison of three agents.
 - On 2026-11-04: 190 tests, 30 design records (ADRs), and result tables for every run. I added more of both later.
 
-## Seven findings
+## Nine findings
 
 Each finding has its number and its limit. I corrected findings 1, 4, 5 and 6 on 2026-11-30. The numbers come from the result tables in the [repository](https://github.com/Sakethv7/geo-agent-bench). The linked note explains how each one was measured.
 
@@ -33,6 +33,8 @@ Each finding has its number and its limit. I corrected findings 1, 4, 5 and 6 on
 5. **A valid sign-in does not prove who is asking.** A fake agent that used my own test bot's name, signed with an unknown key and held a valid OAuth token read the protected page. An earlier version of this page said it copied Claude's name, which was wrong. Signed requests (Web Bot Auth) told signed agents from spoofed ones. Copying a name is common: one address sent 397 secret-file probes under Claude's name. *Limit: my own signer and verifier, checked against Cloudflare's.* [Tools, tricks and signatures](#/writing/geo-agent-bench-phase-b-c), [Signed requests](#/writing/geo-agent-bench-signatures)
 6. **A better harness took a small local model from 0 of 12 to 12 of 12.** The harness is the code around the model that fetches pages and passes them in. Qwen3-8B scored 0 of 12 with plain fetch tools and 12 of 12 with fixed navigation steps and a bounded context. The same model failed the OAuth task 0 of 3, because it never followed the link in the 401 reply. *Limit: one model, one quantization. I did not test a bigger model.* [Phase A](#/writing/geo-agent-bench-phase-a), [Agentic OAuth](#/writing/geo-agent-bench-oauth)
 7. **OpenAI's hosted web search fetches live and names itself.** A probe showed `ChatGPT-User` and `OAI-SearchBot` requests from IPs in the files OpenAI publishes. Three fetches came from three IPs, so matching runs by IP fails and matching by host token works. A repeat page came from a cache. *Limit: one probe, two time windows, one model.* This probe has no note of its own.
+8. **Claude's fetch tool could not follow relative links or run JavaScript.** Relative links failed in 20 of 20 runs, and full links worked in 20 of 20. A fact that only JavaScript showed was missed in 10 of 10 runs, and found in 10 of 10 when it was in the page. *Limit: one tool, tiny invented sites, 2 questions repeated. Page addresses showed the test version name, which may have changed which addresses the model tried.* [Result table](https://github.com/Sakethv7/geo-agent-bench/blob/main/reports/s5/findings.md)
+9. **ChatGPT Work signed its requests while it looked like an ordinary browser.** In 5 visits that opened the site, 60 of 60 requests carried signatures that my server verified. A sixth visit made one unsigned request and then failed. Claude's API fetch tool signed none of its visits. *Limit: one account, one day.* [Repeat visits](https://github.com/Sakethv7/geo-agent-bench/blob/main/reports/s6-repeat/findings.md)
 
 ## The notes, in order
 
