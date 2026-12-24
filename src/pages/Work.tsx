@@ -6,7 +6,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { publications, work, workCategories, type WorkItem } from '@/data/portfolio';
 
 // The five projects that back the home page claim, in this order (ADR-060). Everything else is the archive.
-const selectedSlugs = ['geo-agent-bench', 'rag-mini', 'sakethwiki', 'lekhni', 'sdlc-intelligence-agent'];
+const selectedSlugs = ['sakethwiki', 'geo-agent-bench', 'sdlc-intelligence-agent', 'rag-mini', 'lekhni'];
 
 function publishedNotes(item: WorkItem) {
   return (item.notes ?? []).map((slug) => publications.find((entry) => entry.slug === slug)).filter((entry) => entry?.status === 'Published').map((entry) => entry!);

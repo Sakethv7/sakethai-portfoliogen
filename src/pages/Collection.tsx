@@ -19,7 +19,7 @@ const kinds: Record<string, { label: string; kind: PublicationItem['kind'] }> = 
 
 // A series groups the notes of one project into one card. Its overview page is the project's case study.
 const seriesInfo: Record<string, { to: string; plain: string }> = {
-  'GEO agent benchmark': { to: '/work/geo-agent-bench', plain: 'Test sites, a request log and a scorer that measure how AI agents behave when a website changes its format, who they say they are, and how they sign in. One note per phase, in order.' },
+  'Agent Search Benchmark': { to: '/work/geo-agent-bench', plain: 'Test sites, a request log and a scorer that measure how AI agents behave when a website changes its format, who they say they are, and how they sign in. One note per phase, in order.' },
 };
 
 type Entry = { kind: 'note'; item: PublicationItem } | { kind: 'series'; name: string; chapters: PublicationItem[] };

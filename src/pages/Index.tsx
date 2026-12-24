@@ -23,11 +23,11 @@ const Index = () => {
   return <PortfolioShell>
     <section className={`hero editorial-section${heroProof.length > 0 ? ' hero-grid' : ''}`}>
       <div className="hero-copy">
-        <p className="eyebrow">AI Evaluation & Data Engineer</p>
+        <p className="eyebrow">Data Scientist and AI Engineer</p>
         <h1>Saketh Velidimalla</h1>
-        <p className="hero-role-line">Data scientist building production AI evaluation and data systems <span aria-hidden="true">·</span> Python, SQL, PySpark, AWS</p>
-        <p className="hero-thesis">I work on the data and evaluation behind a company AI assistant that about 140,000 employees can use. It is a RAG platform: it searches internal articles, then writes an answer. I write the ETL pipelines and build the reports and KPIs with the business. When an answer is wrong, I trace it to the step that failed: retrieval, ranking, generation or handoff.</p>
-        <p className="hero-thesis hero-thesis-own">Outside work, I run my own tests on how AI agents read websites, and on how AI models behave on a laptop with limited memory and heat. Next, I am learning networking and embedded hardware.</p>
+        <p className="hero-role-line">RAG, agentic AI, LLM evaluation and data engineering <span aria-hidden="true">·</span> Python, SQL, PySpark, AWS</p>
+        <p className="hero-thesis">At work I look after a company assistant that about 140,000 employees can use. It searches internal articles, then writes an answer. I built its two-stage search and its memory, I write the pipelines that get its data into Power BI, and when an answer comes out wrong I go and find which step broke.</p>
+        <p className="hero-thesis hero-thesis-own">At home I test what I am curious about, like how AI agents read websites, or how far a laptop gets running models before memory or heat stops it. Networking and embedded hardware are next.</p>
         {/* The stack ladder replaces the topic pills (ADR-054). Top rung is depth today, bottom rung is learning. */}
         <ol className="stack-ladder" aria-label="Where my work sits, from product down to hardware">
           {stackLadder.map((rung) => <li key={rung.layer} className={rung.mark === 'learning' ? 'is-learning' : undefined}>
@@ -114,7 +114,7 @@ const Index = () => {
           <div className="card-links"><Link to={`/writing/${item!.slug}`}><ArrowRight /> Read the note</Link></div>
         </article>)}
       </div>
-      <p className="section-intro"><Link to="/writing">Browse all notes</Link>, or read the <Link to="/work/geo-agent-bench">GEO-agent-bench project overview</Link>.</p>
+      <p className="section-intro"><Link to="/writing">Browse all notes</Link>, or read the <Link to="/work/geo-agent-bench">Agent Search Benchmark overview</Link>.</p>
     </section>
 
     <ContactSection />
