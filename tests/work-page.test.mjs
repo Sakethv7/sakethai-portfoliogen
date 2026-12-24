@@ -15,13 +15,13 @@ test('every selected slug names a work record, five in all', async () => {
   for (const slug of slugs) assert.ok(portfolio.split('\n').some((line) => line.includes(`{ slug: '${slug}'`) && line.includes('category:')), slug);
 });
 
-test('the GEO case study has the Seven findings heading that links point to', async () => {
+test('the GEO case study has the Nine findings heading that links point to', async () => {
   const overview = await read('src/content/geo-agent-bench-overview.md');
   const portfolio = await read('src/data/portfolio.ts');
 
-  assert.match(overview, /^## Seven findings$/m);
+  assert.match(overview, /^## Nine findings$/m);
   assert.equal((overview.match(/^\d\. \*\*/gm) ?? []).length >= 7, true);
-  assert.match(portfolio, /to: '\/work\/geo-agent-bench\?section=seven-findings'/);
+  assert.match(portfolio, /to: '\/work\/geo-agent-bench\?section=nine-findings'/);
   assert.doesNotMatch(portfolio, /proofLink: \{[^}]*FINDINGS\.md/);
 });
 
