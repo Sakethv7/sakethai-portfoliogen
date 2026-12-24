@@ -76,7 +76,7 @@ test('the old title is gone from the home head and the title hook', async () => 
   const hook = await read('src/hooks/usePageTitle.ts');
 
   assert.doesNotMatch(`${head}\n${hook}`, /Applied AI Systems Engineer/);
-  assert.match(head, /AI Evaluation &amp; Data Engineer/);
+  assert.match(head, /Data Scientist and AI Engineer/);
 });
 
 test('each stack list has 1 to 6 entries of 40 characters or fewer, with no duplicates (ADR-059)', async () => {

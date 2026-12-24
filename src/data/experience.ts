@@ -14,6 +14,7 @@ export interface ExperienceItem {
   linkedinOnly?: boolean;
   summary: string;
   highlights: string[];
+  aiHighlights?: string[]; // when present, highlights show as data work and these as AI work
   caseStudy?: { slug: string; title: string; plain: string; summary: string; evidenceStatus: ExperienceEvidenceStatus };
 }
 
@@ -23,24 +24,27 @@ export const experiences: ExperienceItem[] = [
     period: 'Feb 2025 – Present', location: 'New Brunswick, New Jersey', workMode: 'On-site', current: true,
     caseStudy: {
       slug: 'enterprise-ai-quality', title: 'Enterprise AI quality systems',
-      plain: 'Built data and evaluation for a RAG assistant open to about 140,000 employees. Fixes my analysis guided raised self-service resolution by 10 percentage points.',
+      plain: 'I work on an assistant about 140,000 employees can use. Fixes that came out of my analysis raised self-service resolution by 10 percentage points.',
       summary: 'Schema-validated pipelines, LLM evaluation, trace-level observability, and lineage-aware failure triage across interaction and downstream support-intake outcomes.',
       evidenceStatus: 'Production / enterprise',
     },
-    summary: 'I build the data and evaluation systems that show whether an enterprise RAG platform is helping users, where it fails, and which fixes improve resolution.',
+    summary: 'I look after the evaluation, analytics and reporting for an enterprise RAG assistant, and I have built parts of the assistant itself.',
     highlights: [
-      'Owned evaluation, analytics, reporting, and observability for a production enterprise RAG system serving approximately 140,000 internal users across knowledge retrieval, case-management, and content-governance workflows.',
-      'Built a three-layer LLM-as-judge pipeline on AWS Bedrock / Llama 3.2 combining rule-based classifiers, batch LLM categorization, and keyword fallbacks to evaluate thousands of queries daily.',
-      'Built LLM regression tests with ground-truth benchmarks, judge-based similarity scoring, and cross-run tracking to detect relevance, hallucination, latency, and retrieval-quality regressions before deployment.',
-      'Designed containment, query-resolution, repeat-user, and satisfaction metrics from session and query evidence, then used cross-system analysis to separate immediate friction from delayed unresolved needs.',
-      'Built Python data jobs that normalized evolving interaction-event schemas, validated timestamps and identifiers, and moved DynamoDB and API data into Databricks Delta/Parquet tables and Power BI semantic models with KPI definitions, lineage notes, and leadership reporting.',
-      'Modeled lineage-aware joins across enterprise RAG traces, NoSQL interaction records, and ServiceNow intake events; preserved event grain, identifiers, timestamps, and match strength so analysis did not falsely attribute downstream outcomes.',
-      'Integrated enterprise AI interaction evidence with unified ServiceNow intake-event data across case creation, external forms, and live-agent channels, preserving row-level Q&A, article, taxonomy, action, target, and case evidence for review.',
-      'Partnered with business operations, development, testing, and analytics stakeholders to define KPI semantics, triage data-quality gaps, and turn evaluation findings into reporting and release priorities.',
-      'Conducted cross-system spike analysis linking RAG failures to downstream case patterns, including greeting-drop analysis, no-answer clusters, and same-day versus delayed escalation buckets.',
-      'Wrote guardrails for the assistant and red-teamed the application; set up read-only access to production tables through IAM roles and OAuth, and role-based report access and filtering through Power BI service roles.',
-      'Built ETL pipelines, including AWS Glue jobs that generate Parquet files for automatic ingestion of full and delta data.',
-      'Derived an organization flag from a ServiceNow access rule; KPIs and dashboards filter on it, and the development team used it to switch the prompt library per organization and to set organization rules for raising cases on a user\'s behalf. Worked on case-creation and live-chat functions.',
+      'I own evaluation, analytics, reporting and observability for the assistant, which about 140,000 employees can use.',
+      'I built the AWS ETL that takes data from DynamoDB to the KPIs in Power BI, and partnered on the AWS Glue incremental loads.',
+      'Right now I am building a pipeline that brings system metrics into Delta Lake on Databricks.',
+      'I designed the Power BI semantic model, KPIs and dashboards, with role-based filtering so people see what applies to them.',
+      'I documented data lineage, PII classification and retention, and I track content governance metrics.',
+      'I linked assistant sessions to ServiceNow cases and support channels, so we can see what people did after an answer.',
+    ],
+    aiHighlights: [
+      'Built two-stage retrieval. It looks at curated articles first, and searches more widely by cosine similarity if the user asks to regenerate.',
+      'Built the conversation memory, which covers the current session and past live-agent chats.',
+      'Worked on loading content into the vector database, and on role-based filtering and ranking.',
+      'Helped build the APIs that connect the assistant to the ServiceNow live-agent interface.',
+      'Worked on an agentic AI proof of concept for procurement contracts.',
+      'Built a three-layer LLM-as-a-judge pipeline on AWS Bedrock (Llama 3.3), plus regression tests against ground truth.',
+      'I trace the team\'s LangChain RAG flow in Arize Phoenix, run daily evaluations, and have red-teamed the assistant.',
     ],
   },
   {
@@ -56,12 +60,12 @@ export const experiences: ExperienceItem[] = [
   {
     id: 'hp', company: 'Hewlett Packard Inc.', title: 'Data Science Engineer', employmentType: 'Contract',
     period: 'Jul 2024 – Nov 2024', location: 'Spring, Texas', workMode: 'On-site',
-    summary: 'I built data pipelines and telemetry reports so hardware engineering teams could compare device trends and prioritize issues.',
+    summary: 'I turned HP AI PC telemetry into reports that engineering teams could actually use.',
     highlights: [
-      'Built Airflow DAGs running PySpark transformations from S3 PC telemetry into Redshift views for Power BI reporting across hardware, software, power, sensor, and BIOS data.',
-      'Optimized PySpark processing on AWS EMR, reducing runtime by approximately 25% through query optimization, repartitioning, and pipeline tuning.',
-      'Built engineering KPI reports that helped hardware, software, and chip-design stakeholders compare telemetry trends, prioritize defects, and support roadmap and funding decisions.',
-      'Translated raw hardware telemetry into stable analytical tables and Power BI measures so engineering teams could inspect component-level trends without relying on ad-hoc extracts.',
+      'Built telemetry reports on AI and silicon use, power and heat, presence and ambient sensors, and OS and boot performance.',
+      'Built the pipelines behind them: S3, PySpark on AWS EMR, Redshift and Power BI, scheduled with Airflow.',
+      'Did a lot of the PySpark development and tuning in Databricks, which cut processing time by about 25%.',
+      'Used Snowflake to stage stakeholder telemetry data and to replace device tracking that had lived in Excel.',
     ],
   },
   {
@@ -77,14 +81,26 @@ export const experiences: ExperienceItem[] = [
   {
     id: 'ecrent', company: 'ECrent Worldwide Company', title: 'Machine Learning Engineer', employmentType: 'Full-time',
     period: 'Jul 2021 – Jun 2022', location: 'Bengaluru, Karnataka, India', workMode: 'Remote',
-    summary: 'I built listing recommendations and semantic ranking so marketplace users could find relevant properties from attributes and descriptions.',
+    summary: 'I built recommendations for a property marketplace, so people could find listings that suited them.',
     highlights: [
-      'Built and deployed a content-based recommendation system for real-estate listings using structured attributes and text descriptions to generate personalized suggestions.',
-      'Implemented semantic-similarity ranking with Word2Vec embeddings and evaluated results with Precision-at-K and Recall-at-K.',
-      'Integrated top-N retrieval into the application backend for real-time Flask API serving.',
-      'Prepared feature extraction and evaluation scripts that made recommendation changes measurable before exposing ranked listings through the application workflow.',
+      'Built a content-based recommender with fine-tuned Word2Vec embeddings and a Flask backend.',
+      'Built models for price and booking likelihood, and a chatbot with RASA NLU.',
     ],
   },
 ];
 
 export const resumeExperiences = experiences.filter((item) => !item.linkedinOnly);
+
+export const education = [
+  { title: 'MS Information Technology (Data Science)', detail: 'Arizona State University · GPA 4.0', period: 'Aug 2022 – May 2024' },
+  { title: 'Anthropic courses', detail: 'Claude Code in Action, Claude 101, AI Fluency Framework, Building with Claude API, Agent Skills and Subagents', period: 'Certifications' },
+  { title: 'Agentic AI, 5-course specialization', detail: 'Andrew Ng, DeepLearning.AI', period: 'Certification' },
+];
+
+export const skillGroups = [
+  { label: 'Agents', items: 'Multi-agent orchestration, MCP, tool calling, agent memory, LangChain, LangGraph (in my own projects), Anthropic SDK, Claude Code' },
+  { label: 'LLM and RAG', items: 'Two-stage retrieval, vector search with Qdrant, embeddings, context engineering, AWS Bedrock' },
+  { label: 'Evaluation', items: 'LLM-as-a-judge, regression testing, red teaming, Arize Phoenix' },
+  { label: 'Data', items: 'Python, SQL, PySpark, Databricks, Delta Lake, Airflow, AWS, Snowflake, Power BI' },
+  { label: 'ML', items: 'Scikit-learn, PyTorch, TensorFlow, Hugging Face Transformers, recommender systems' },
+];

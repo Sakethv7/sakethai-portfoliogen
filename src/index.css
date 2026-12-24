@@ -168,6 +168,9 @@ h1, h2 { font-family: Georgia, 'Times New Roman', serif; }
 .experience-location { display: flex; align-items: center; gap: 7px; color: hsl(var(--muted-foreground)); font-size: .78rem; }
 .experience-location svg { width: 14px; }
 .experience-summary { max-width: 830px; font-size: 1.02rem; }
+.experience-preview-list + .section-heading { margin-top: 64px; }
+.experience-card h4 { margin: 22px 0 0; font-weight: 600; }
+.experience-card h4 + ul { margin-top: 10px; }
 .experience-card ul { padding-left: 20px; margin: 22px 0 0; color: hsl(var(--muted-foreground)); }
 .experience-card li { padding: 5px 0 5px 8px; }
 .experience-card li::marker { color: hsl(var(--accent)); }

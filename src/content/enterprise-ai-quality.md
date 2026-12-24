@@ -2,7 +2,7 @@
 
 > Internal system names, team names, metric definitions, and data are left out on purpose. Everything here is described in general terms.
 
-A large company runs an AI assistant that answers employee questions from its internal articles. About 140,000 employees can use it. It is a RAG system: it searches the articles first, then writes an answer from what it found. I built the data and evaluation work around it.
+A large company runs an AI assistant that answers employee questions from its internal articles. About 140,000 employees can use it. It is a RAG system: it searches the articles first, then writes an answer from what it found. I built the data and evaluation work around it, and some of the parts inside it.
 
 I connect what users asked, what the assistant did, and what happened next, such as a support case or a chat with a live agent. So when an answer is bad, I can show which step failed: the search, the topic label, missing content, the routing, or the handoff to a person. Fixes guided by this analysis raised response and containment rates by 10 percentage points. Correcting the topic labels raised three resolution measures by 3 to 5 percentage points each.
 
@@ -37,12 +37,18 @@ Each one has a different owner and a different fix. Blending them into one numbe
 
 ## What I built
 
+### Retrieval and memory
+
+I built the two-stage retrieval. The first pass looks at curated articles with a high content quality score. If the user asks to regenerate, a second pass compares the question with every relevant chunk by cosine similarity. I also built the conversation memory, which holds the current session and can look up past live-agent chats.
+
+The team built the LangChain flow that ties these steps together. I trace and evaluate it.
+
 ### 1. A three-layer LLM-as-judge
 
 An LLM judge is a language model used to grade or label another model's output. Every query gets a label, thousands of them a day. Running an LLM on all of them is slow and expensive, and running only rules misses anything ambiguous. So the pipeline works in layers:
 
 1. **Rules first.** Deterministic classifiers handle the clear cases for almost no cost.
-2. **Batch LLM categorization** on AWS Bedrock (Llama 3.2) handles what the rules can't.
+2. **Batch LLM categorization** on AWS Bedrock (Llama 3.3) handles what the rules can't.
 3. **Keyword fallback** catches whatever the first two layers leave unlabeled.
 
 The output is a failure-mode label per query: retrieval, taxonomy, or data quality.
@@ -91,7 +97,7 @@ Splitting the work and these limits can reduce the load. They do not make an unl
 The evaluation layer also had to control who could see what, and how the assistant behaved for different groups.
 
 - **Access to data and reports.** I set up read-only access to production tables through IAM roles and OAuth. Report access and role-based filtering run through Power BI service roles, so each reader sees the slice they act on.
-- **ETL jobs.** I built ETL pipelines, including AWS Glue jobs that generate Parquet files for automatic ingestion of full and delta data.
+- **ETL jobs.** I built ETL pipelines, and partnered on the AWS Glue incremental loads that write Parquet files for full and delta data.
 - **Guardrails and red-teaming.** I wrote guardrails for the assistant and red-teamed the application.
 - **An organization flag.** I used a ServiceNow access rule to derive a flag for each user's organization. Reports, KPIs, and dashboards filter on that flag, so each organization sees its own numbers. The development team also used the same flag to switch the prompt library per organization, and to set organization rules for raising cases on a user's behalf.
 - **Handoff functions.** I worked on the case-creation and live-chat functions, the paths a user takes when the assistant cannot help.

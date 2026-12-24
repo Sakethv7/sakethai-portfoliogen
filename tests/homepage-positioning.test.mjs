@@ -11,9 +11,9 @@ async function read(path) {
 test('homepage names the role applied for and keeps the recruiter stack line (ADR-053)', async () => {
   const homepage = await read('src/pages/Index.tsx');
 
-  assert.match(homepage, /AI Evaluation & Data Engineer/);
+  assert.match(homepage, /Data Scientist and AI Engineer/);
   assert.doesNotMatch(homepage, /Applied AI Systems Engineer/);
-  assert.match(homepage, /Data scientist building production AI evaluation and data systems/);
+  assert.match(homepage, /RAG, agentic AI, LLM evaluation and data engineering/);
   assert.match(homepage, /Python, SQL, PySpark, AWS/);
 });
 
